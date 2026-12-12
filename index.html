@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <title>麻家帳本｜家庭財務與全帳戶盤點</title>
+  <title>暖家帳本｜家庭財務與全帳戶盤點</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -62,9 +62,9 @@
       <div>
         <div class="flex items-center gap-2">
           <h1 id="header-title" class="text-xl font-extrabold tracking-tight text-ink">總覽</h1>
-          <span id="header-month-badge" class="text-xs font-bold px-2 py-0.5 rounded-full bg-rosebrownLight text-rosebrownDark">2026/12</span>
+          <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-rosebrownLight text-rosebrownDark">2026/12</span>
         </div>
-        <p id="header-sub" class="text-xs text-inkMuted mt-0.5">新臺幣整數｜資料即時儲存</p>
+        <p id="header-sub" class="text-xs text-inkMuted mt-0.5">統計截至 12/12｜新臺幣整數</p>
       </div>
       <button onclick="openQuickFixLast()" class="text-xs font-bold px-3 py-2 rounded-xl bg-warmsoft text-ink border border-[#E2D6D1] btn-press">
         改上一筆
@@ -107,19 +107,9 @@
   <input type="file" id="json-file-input" accept=".json,application/json" class="hidden" onchange="handleJsonFileSelect(event)" />
 
   <script>
-    const STORAGE_KEY = 'warm_family_ledger_2026_12_v4';
-
-    function getLocalDateStr(offsetDays = 0) {
-      const d = new Date();
-      d.setDate(d.getDate() + offsetDays);
-      const y = d.getFullYear();
-      const m = String(d.getMonth() + 1).padStart(2, '0');
-      const day = String(d.getDate()).padStart(2, '0');
-      return `${y}-${m}-${day}`;
-    }
-
-    const TODAY_STR = getLocalDateStr(0);
-    const YESTERDAY_STR = getLocalDateStr(-1);
+    const STORAGE_KEY = 'warm_family_ledger_2026_12_v5';
+    const TODAY_STR = '2026-12-13';
+    const YESTERDAY_STR = '2026-12-12';
 
     const CUSTOM_DAILY_OPT = '__CUSTOM_DAILY__';
     const CUSTOM_BULK_OPT = '__CUSTOM_BULK__';
@@ -173,8 +163,22 @@
 
     const INITIAL_STATE = {
       month: '2026-12',
-      cutoffDate: '2026-12-09',
+      cutoffDate: '2026-12-12',
       totalConsumptionLimit: 75000,
+      // MOZE-inspired smart defaults & lightweight tags
+      lastAccountBySubcat: {
+        '餐飲': 'wallet_me',
+        '交通': 'wallet_me',
+        '醫療': 'wallet_me',
+        '麻將／娛樂': 'wallet_me'
+      },
+      customSubcatsByGroup: {
+        daily: [],
+        bulk: [],
+        personal: [],
+        income: []
+      },
+      quickTags: ['日常', '育兒', '麻將', '聚會', '聖誕'],
       incomeBudget: {
         total: 119257,
         items: [
@@ -184,11 +188,11 @@
         ]
       },
       fixedBudgetItems: [
-        { id: 'fb1', name: '二寶學費', budget: 20350, actual: 18904, status: 'paid', dueDay: '12/05', account: '先生台新', linkedDebtId: null },
-        { id: 'fb2', name: '房貸', budget: 18412, actual: 18412, status: 'pending', dueDay: '12/15', account: '彰銀數位', linkedDebtId: null },
-        { id: 'fb3', name: '學貸', budget: 4723, actual: 4723, status: 'paid', dueDay: '12/06', account: '臺銀', linkedDebtId: null },
-        { id: 'fb4', name: '還老闆', budget: 16000, actual: 16000, status: 'pending', dueDay: '12/20', account: '先生台新', linkedDebtId: 'dr3' },
-        { id: 'fb5', name: '信貸月繳', budget: 9322, actual: 9322, status: 'pending', dueDay: '12/22', account: '彰銀數位', linkedDebtId: null }
+        { id: 'fb1', name: '二寶學費', budget: 20350, actual: 18904, status: 'paid', dueDay: '12/05', account: '先生台新' },
+        { id: 'fb2', name: '房貸', budget: 18412, actual: 18412, status: 'pending', dueDay: '12/15', account: '彰銀數位' },
+        { id: 'fb3', name: '學貸', budget: 4723, actual: 4723, status: 'paid', dueDay: '12/06', account: '臺銀' },
+        { id: 'fb4', name: '還老闆', budget: 16000, actual: 16000, status: 'pending', dueDay: '12/20', account: '先生台新' },
+        { id: 'fb5', name: '信貸月繳', budget: 9322, actual: 9322, status: 'pending', dueDay: '12/22', account: '彰銀數位' }
       ],
       creditLoan: {
         totalTarget: 500000,
@@ -201,7 +205,7 @@
         ]
       },
       accounts: [
-        { id: 'wallet_me', name: '我的錢包', owner: '我', group: 'wallet', opening: 2000, balance: 1200, lastCheckedDate: '2026-12-09', note: '12/9 實點結案 1,200（含已結案差額 300）' },
+        { id: 'wallet_me', name: '我的錢包', owner: '我', group: 'wallet', opening: 2000, balance: 536, lastCheckedDate: '2026-12-09', note: '12/9 實點 1,200；12/11～12/12 支出 -764、借入 +100' },
         { id: 'wallet_hus', name: '先生錢包', owner: '先生', group: 'wallet', opening: 2300, balance: 16400, lastCheckedDate: '2026-12-09', note: '12/9 實點結案 16,400' },
         { id: 'bank_chb_dig', name: '彰銀數位', owner: '先生', group: 'bank', opening: 361408, balance: 285180, lastCheckedDate: '2026-12-07', note: '推算帳面餘額，實際餘額待下次核對' },
         { id: 'bank_ts_me', name: '我的台新（簽帳／活儲）', owner: '我', group: 'bank', opening: 942, balance: 12953, lastCheckedDate: '2026-12-09', note: '含薪資入帳與繳卡費 26,000 後餘額' },
@@ -225,6 +229,7 @@
       debtsAndReceivables: [
         { id: 'dr1', kind: 'receivable', title: '公司淘寶代墊款', counterparty: '公司', amount: 2616, remaining: 2616, status: 'open', date: '2026-12-06', note: '待公司撥款收回' },
         { id: 'dr2', kind: 'receivable', title: 'H&M 國外交易手續費退費確認', counterparty: '富邦銀行／H&M', amount: 39, remaining: 39, status: 'open', date: '2026-12-08', note: '11/21童裝2,594已於12/8刷退，確認39元手續費是否退回' },
+        { id: 'dr_lm1', kind: 'payable_installment', title: '向李明借款（待還）', counterparty: '李明', amount: 100, remaining: 100, status: 'open', date: '2026-12-11', note: '12/11 借入款項 $100' },
         { id: 'dr3', kind: 'payable_installment', title: '還老闆借款（本月應還）', counterparty: '老闆', amount: 16000, remaining: 16000, status: 'open', date: '2026-12-20', note: '列入12月固定還款預算，待實際轉帳' },
         { id: 'dr4', kind: 'receivable', title: '12/5 看診押金（已結案退回我錢包）', counterparty: '診所', amount: 500, remaining: 0, status: 'settled', date: '2026-12-08', note: '先生12/5付700（200看診+500押金），12/8退500現金進我錢包' },
         { id: 'dr5', kind: 'receivable', title: '星巴克代墊（已收回 LINE Pay）', counterparty: '友人', amount: 150, remaining: 0, status: 'settled', date: '2026-12-07', note: '12/7儲值付款405（自用255+代墊150），已收回至LINE Pay' }
@@ -235,116 +240,137 @@
       ],
       transactions: [
         // 12/1
-        { id: 't101', type: 'expense', date: '2026-12-01', bankDate: '2026-12-01', month: '2026-12', amount: 47, payer: '我', accountId: 'wallet_me', group: 'daily', subcat: '餐飲', item: '飲料', status: 'paid', afterLastReconcile: false, note: '' },
-        { id: 't102', type: 'expense', date: '2026-12-01', bankDate: '2026-12-01', month: '2026-12', amount: 950, payer: '我', accountId: 'wallet_me', group: 'daily', subcat: '餐飲', item: '蛋糕', status: 'paid', afterLastReconcile: false, note: '' },
-        { id: 't103', type: 'expense', date: '2026-12-01', bankDate: '2026-12-02', month: '2026-12', amount: 116, payer: '我', accountId: 'cc_ts_me', group: 'daily', subcat: '餐飲', item: 'foodpanda', status: 'paid', afterLastReconcile: false, note: '我的台新信用卡' },
-        { id: 't104', type: 'expense', date: '2026-12-01', bankDate: '2026-12-01', month: '2026-12', amount: 340, payer: '先生', accountId: 'wallet_hus', group: 'daily', subcat: '餐飲', item: '餐費', status: 'paid', afterLastReconcile: false, note: '' },
+        { id: 't101', type: 'expense', date: '2026-12-01', bankDate: '2026-12-01', month: '2026-12', amount: 47, payer: '我', accountId: 'wallet_me', group: 'daily', subcat: '餐飲', tag: '日常', item: '飲料', status: 'paid', afterLastReconcile: false, note: '' },
+        { id: 't102', type: 'expense', date: '2026-12-01', bankDate: '2026-12-01', month: '2026-12', amount: 950, payer: '我', accountId: 'wallet_me', group: 'daily', subcat: '餐飲', tag: '聚會', item: '蛋糕', status: 'paid', afterLastReconcile: false, note: '' },
+        { id: 't103', type: 'expense', date: '2026-12-01', bankDate: '2026-12-02', month: '2026-12', amount: 116, payer: '我', accountId: 'cc_ts_me', group: 'daily', subcat: '餐飲', tag: '日常', item: 'foodpanda', status: 'paid', afterLastReconcile: false, note: '我的台新信用卡' },
+        { id: 't104', type: 'expense', date: '2026-12-01', bankDate: '2026-12-01', month: '2026-12', amount: 340, payer: '先生', accountId: 'wallet_hus', group: 'daily', subcat: '餐飲', tag: '日常', item: '餐費', status: 'paid', afterLastReconcile: false, note: '' },
+
         // 12/2
-        { id: 't201', type: 'expense', date: '2026-12-02', bankDate: '2026-12-02', month: '2026-12', amount: 75, payer: '我', accountId: 'wallet_me', group: 'daily', subcat: '餐飲', item: '早餐', status: 'paid', afterLastReconcile: false, note: '' },
-        { id: 't202', type: 'expense', date: '2026-12-02', bankDate: '2026-12-02', month: '2026-12', amount: 88, payer: '我', accountId: 'wallet_me', group: 'daily', subcat: '餐飲', item: '午餐', status: 'paid', afterLastReconcile: false, note: '' },
-        { id: 't203', type: 'expense', date: '2026-12-02', bankDate: '2026-12-02', month: '2026-12', amount: 325, payer: '先生', accountId: 'wallet_hus', group: 'daily', subcat: '餐飲', item: '餐費', status: 'paid', afterLastReconcile: false, note: '' },
-        { id: 't204', type: 'expense', date: '2026-12-02', bankDate: '2026-12-03', month: '2026-12', amount: 751, payer: '先生', accountId: 'cc_fubon_hus', group: 'daily', subcat: '帳單通訊', item: 'Costco 會員續費', status: 'paid', afterLastReconcile: false, note: '先生富邦卡' },
-        { id: 't205', type: 'expense', date: '2026-12-02', bankDate: '2026-12-02', month: '2026-12', amount: 12, payer: '先生', accountId: 'bank_post', group: 'daily', subcat: '帳單通訊', item: '郵局轉帳手續費', status: 'paid', afterLastReconcile: false, note: '托育補助轉先生台新扣費' },
+        { id: 't201', type: 'expense', date: '2026-12-02', bankDate: '2026-12-02', month: '2026-12', amount: 75, payer: '我', accountId: 'wallet_me', group: 'daily', subcat: '餐飲', tag: '日常', item: '早餐', status: 'paid', afterLastReconcile: false, note: '' },
+        { id: 't202', type: 'expense', date: '2026-12-02', bankDate: '2026-12-02', month: '2026-12', amount: 88, payer: '我', accountId: 'wallet_me', group: 'daily', subcat: '餐飲', tag: '日常', item: '午餐', status: 'paid', afterLastReconcile: false, note: '' },
+        { id: 't203', type: 'expense', date: '2026-12-02', bankDate: '2026-12-02', month: '2026-12', amount: 325, payer: '先生', accountId: 'wallet_hus', group: 'daily', subcat: '餐飲', tag: '日常', item: '餐費', status: 'paid', afterLastReconcile: false, note: '' },
+        { id: 't204', type: 'expense', date: '2026-12-02', bankDate: '2026-12-03', month: '2026-12', amount: 751, payer: '先生', accountId: 'cc_fubon_hus', group: 'daily', subcat: '帳單通訊', tag: '日常', item: 'Costco 會員續費', status: 'paid', afterLastReconcile: false, note: '先生富邦卡' },
+        { id: 't205', type: 'expense', date: '2026-12-02', bankDate: '2026-12-02', month: '2026-12', amount: 12, payer: '先生', accountId: 'bank_post', group: 'daily', subcat: '帳單通訊', tag: '日常', item: '郵局轉帳手續費', status: 'paid', afterLastReconcile: false, note: '托育補助轉先生台新扣費' },
+
         // 12/3
-        { id: 't301', type: 'expense', date: '2026-12-03', bankDate: '2026-12-03', month: '2026-12', amount: 69, payer: '我', accountId: 'wallet_me', group: 'daily', subcat: '餐飲', item: '早餐', status: 'paid', afterLastReconcile: false, note: '' },
-        { id: 't302', type: 'expense', date: '2026-12-03', bankDate: '2026-12-03', month: '2026-12', amount: 130, payer: '我', accountId: 'wallet_me', group: 'daily', subcat: '餐飲', item: '午餐', status: 'paid', afterLastReconcile: false, note: '' },
-        { id: 't303', type: 'expense', date: '2026-12-03', bankDate: '2026-12-03', month: '2026-12', amount: 280, payer: '我', accountId: 'wallet_me', group: 'daily', subcat: '餐飲', item: '晚餐', status: 'paid', afterLastReconcile: false, note: '' },
-        { id: 't304', type: 'expense', date: '2026-12-03', bankDate: '2026-12-04', month: '2026-12', amount: 200, payer: '我', accountId: 'cc_ts_me', group: 'daily', subcat: '餐飲', item: '麵包', status: 'paid', afterLastReconcile: false, note: '我的台新信用卡' },
-        { id: 't305', type: 'expense', date: '2026-12-03', bankDate: '2026-12-04', month: '2026-12', amount: 648, payer: '我', accountId: 'cc_ts_me', group: 'daily', subcat: '日用雜貨', item: '蝦皮日常用品', status: 'paid', afterLastReconcile: false, note: '我的台新信用卡' },
-        { id: 't306', type: 'expense', date: '2026-12-03', bankDate: '2026-12-03', month: '2026-12', amount: 280, payer: '先生', accountId: 'wallet_hus', group: 'daily', subcat: '餐飲', item: '晚餐', status: 'paid', afterLastReconcile: false, note: '' },
-        { id: 't307', type: 'expense', date: '2026-12-03', bankDate: '2026-12-03', month: '2026-12', amount: 4800, payer: '先生', accountId: 'wallet_hus', group: 'daily', subcat: '交通', item: '機車保養', status: 'paid', afterLastReconcile: false, note: '' },
-        { id: 't308', type: 'expense', date: '2026-12-03', bankDate: '2026-12-03', month: '2026-12', amount: 350, payer: '先生', accountId: 'wallet_hus', group: 'daily', subcat: '育兒', item: '吸鼻器', status: 'paid', afterLastReconcile: false, note: '' },
+        { id: 't301', type: 'expense', date: '2026-12-03', bankDate: '2026-12-03', month: '2026-12', amount: 69, payer: '我', accountId: 'wallet_me', group: 'daily', subcat: '餐飲', tag: '日常', item: '早餐', status: 'paid', afterLastReconcile: false, note: '' },
+        { id: 't302', type: 'expense', date: '2026-12-03', bankDate: '2026-12-03', month: '2026-12', amount: 130, payer: '我', accountId: 'wallet_me', group: 'daily', subcat: '餐飲', tag: '日常', item: '午餐', status: 'paid', afterLastReconcile: false, note: '' },
+        { id: 't303', type: 'expense', date: '2026-12-03', bankDate: '2026-12-03', month: '2026-12', amount: 280, payer: '我', accountId: 'wallet_me', group: 'daily', subcat: '餐飲', tag: '日常', item: '晚餐', status: 'paid', afterLastReconcile: false, note: '' },
+        { id: 't304', type: 'expense', date: '2026-12-03', bankDate: '2026-12-04', month: '2026-12', amount: 200, payer: '我', accountId: 'cc_ts_me', group: 'daily', subcat: '餐飲', tag: '日常', item: '麵包', status: 'paid', afterLastReconcile: false, note: '我的台新信用卡' },
+        { id: 't305', type: 'expense', date: '2026-12-03', bankDate: '2026-12-04', month: '2026-12', amount: 648, payer: '我', accountId: 'cc_ts_me', group: 'daily', subcat: '日用雜貨', tag: '日常', item: '蝦皮日常用品', status: 'paid', afterLastReconcile: false, note: '我的台新信用卡' },
+        { id: 't306', type: 'expense', date: '2026-12-03', bankDate: '2026-12-03', month: '2026-12', amount: 280, payer: '先生', accountId: 'wallet_hus', group: 'daily', subcat: '餐飲', tag: '日常', item: '晚餐', status: 'paid', afterLastReconcile: false, note: '' },
+        { id: 't307', type: 'expense', date: '2026-12-03', bankDate: '2026-12-03', month: '2026-12', amount: 4800, payer: '先生', accountId: 'wallet_hus', group: 'daily', subcat: '交通', tag: '日常', item: '機車保養', status: 'paid', afterLastReconcile: false, note: '' },
+        { id: 't308', type: 'expense', date: '2026-12-03', bankDate: '2026-12-03', month: '2026-12', amount: 350, payer: '先生', accountId: 'wallet_hus', group: 'daily', subcat: '育兒', tag: '育兒', item: '吸鼻器', status: 'paid', afterLastReconcile: false, note: '' },
+
         // 12/4
-        { id: 't401', type: 'expense', date: '2026-12-04', bankDate: '2026-12-04', month: '2026-12', amount: 105, payer: '我', accountId: 'wallet_me', group: 'daily', subcat: '餐飲', item: '早餐', status: 'paid', afterLastReconcile: false, note: '' },
-        { id: 't402', type: 'expense', date: '2026-12-04', bankDate: '2026-12-04', month: '2026-12', amount: 130, payer: '我', accountId: 'wallet_me', group: 'daily', subcat: '餐飲', item: '午餐', status: 'paid', afterLastReconcile: false, note: '' },
-        { id: 't403', type: 'expense', date: '2026-12-04', bankDate: '2026-12-04', month: '2026-12', amount: 119, payer: '我', accountId: 'wallet_me', group: 'daily', subcat: '醫療', item: '藥局', status: 'paid', afterLastReconcile: false, note: '' },
-        { id: 't404', type: 'expense', date: '2026-12-04', bankDate: '2026-12-05', month: '2026-12', amount: 799, payer: '我', accountId: 'cc_ts_me', group: 'daily', subcat: '育兒', item: '丁丁藥局', status: 'paid', afterLastReconcile: false, note: '我的台新信用卡' },
-        { id: 't405', type: 'expense', date: '2026-12-04', bankDate: '2026-12-04', month: '2026-12', amount: 280, payer: '先生', accountId: 'wallet_hus', group: 'daily', subcat: '餐飲', item: '餐費', status: 'paid', afterLastReconcile: false, note: '' },
+        { id: 't401', type: 'expense', date: '2026-12-04', bankDate: '2026-12-04', month: '2026-12', amount: 105, payer: '我', accountId: 'wallet_me', group: 'daily', subcat: '餐飲', tag: '日常', item: '早餐', status: 'paid', afterLastReconcile: false, note: '' },
+        { id: 't402', type: 'expense', date: '2026-12-04', bankDate: '2026-12-04', month: '2026-12', amount: 130, payer: '我', accountId: 'wallet_me', group: 'daily', subcat: '餐飲', tag: '日常', item: '午餐', status: 'paid', afterLastReconcile: false, note: '' },
+        { id: 't403', type: 'expense', date: '2026-12-04', bankDate: '2026-12-04', month: '2026-12', amount: 119, payer: '我', accountId: 'wallet_me', group: 'daily', subcat: '醫療', tag: '日常', item: '藥局', status: 'paid', afterLastReconcile: false, note: '' },
+        { id: 't404', type: 'expense', date: '2026-12-04', bankDate: '2026-12-05', month: '2026-12', amount: 799, payer: '我', accountId: 'cc_ts_me', group: 'daily', subcat: '育兒', tag: '育兒', item: '丁丁藥局', status: 'paid', afterLastReconcile: false, note: '我的台新信用卡' },
+        { id: 't405', type: 'expense', date: '2026-12-04', bankDate: '2026-12-04', month: '2026-12', amount: 280, payer: '先生', accountId: 'wallet_hus', group: 'daily', subcat: '餐飲', tag: '日常', item: '餐費', status: 'paid', afterLastReconcile: false, note: '' },
+
         // 12/5
-        { id: 't501', type: 'expense', date: '2026-12-05', bankDate: '2026-12-07', month: '2026-12', amount: 420, payer: '我', accountId: 'stored_linepay', group: 'daily', subcat: '餐飲', item: '晚餐（連加儲值）', status: 'paid', afterLastReconcile: false, note: '對應台新活儲12/7轉出420' },
-        { id: 't502', type: 'expense', date: '2026-12-05', bankDate: '2026-12-05', month: '2026-12', amount: 300, payer: '先生', accountId: 'wallet_hus', group: 'daily', subcat: '餐飲', item: '餐費', status: 'paid', afterLastReconcile: false, note: '' },
-        { id: 't503', type: 'expense', date: '2026-12-05', bankDate: '2026-12-05', month: '2026-12', amount: 200, payer: '先生', accountId: 'wallet_hus', group: 'daily', subcat: '醫療', item: '看診費用（實付700含押金500）', status: 'paid', afterLastReconcile: false, note: '押金500已於12/8退進我錢包' },
-        { id: 't504', type: 'expense', date: '2026-12-05', bankDate: '2026-12-05', month: '2026-12', amount: 600, payer: '先生', accountId: 'wallet_hus', group: 'personal', subcat: '罰款雜支', item: '遲到罰款', status: 'paid', afterLastReconcile: false, note: '代買胡麻醬款278折抵，錢包實扣322' },
-        { id: 't505', type: 'expense', date: '2026-12-05', bankDate: '2026-12-05', month: '2026-12', amount: 200, payer: '先生', accountId: 'wallet_hus', group: 'personal', subcat: '社交聚會', item: '聚會支出', status: 'paid', afterLastReconcile: false, note: '由先生盤點200差額轉列' },
+        { id: 't501', type: 'expense', date: '2026-12-05', bankDate: '2026-12-07', month: '2026-12', amount: 420, payer: '我', accountId: 'stored_linepay', group: 'daily', subcat: '餐飲', tag: '日常', item: '晚餐（連加儲值）', status: 'paid', afterLastReconcile: false, note: '對應台新活儲12/7轉出420' },
+        { id: 't502', type: 'expense', date: '2026-12-05', bankDate: '2026-12-05', month: '2026-12', amount: 300, payer: '先生', accountId: 'wallet_hus', group: 'daily', subcat: '餐飲', tag: '日常', item: '餐費', status: 'paid', afterLastReconcile: false, note: '' },
+        { id: 't503', type: 'expense', date: '2026-12-05', bankDate: '2026-12-05', month: '2026-12', amount: 200, payer: '先生', accountId: 'wallet_hus', group: 'daily', subcat: '醫療', tag: '日常', item: '看診費用（實付700含押金500）', status: 'paid', afterLastReconcile: false, note: '押金500已於12/8退進我錢包' },
+        { id: 't504', type: 'expense', date: '2026-12-05', bankDate: '2026-12-05', month: '2026-12', amount: 600, payer: '先生', accountId: 'wallet_hus', group: 'personal', subcat: '罰款雜支', tag: '日常', item: '遲到罰款', status: 'paid', afterLastReconcile: false, note: '代買胡麻醬款278折抵，錢包實扣322' },
+        { id: 't505', type: 'expense', date: '2026-12-05', bankDate: '2026-12-05', month: '2026-12', amount: 200, payer: '先生', accountId: 'wallet_hus', group: 'personal', subcat: '社交聚會', tag: '聚會', item: '聚會支出', status: 'paid', afterLastReconcile: false, note: '由先生盤點200差額轉列' },
+
         // 12/6
-        { id: 't601', type: 'expense', date: '2026-12-06', bankDate: '2026-12-06', month: '2026-12', amount: 490, payer: '我', accountId: 'wallet_me', group: 'daily', subcat: '餐飲', item: '午餐', status: 'paid', afterLastReconcile: false, note: '' },
-        { id: 't602', type: 'expense', date: '2026-12-06', bankDate: '2026-12-06', month: '2026-12', amount: 100, payer: '我', accountId: 'wallet_me', group: 'daily', subcat: '餐飲', item: '飲料', status: 'paid', afterLastReconcile: false, note: '' },
-        { id: 't603', type: 'expense', date: '2026-12-06', bankDate: '2026-12-06', month: '2026-12', amount: 200, payer: '我', accountId: 'wallet_me', group: 'daily', subcat: '育兒', item: '玩具', status: 'paid', afterLastReconcile: false, note: '' },
-        { id: 't604', type: 'expense', date: '2026-12-06', bankDate: '2026-12-06', month: '2026-12', amount: 30, payer: '我', accountId: 'wallet_me', group: 'daily', subcat: '交通', item: '停車', status: 'paid', afterLastReconcile: false, note: '' },
-        { id: 't605', type: 'expense', date: '2026-12-06', bankDate: '2026-12-06', month: '2026-12', amount: 880, payer: '我', accountId: 'wallet_me', group: 'daily', subcat: '餐飲', item: '聖誕市集晚餐', status: 'paid', afterLastReconcile: false, note: '' },
-        { id: 't606', type: 'expense', date: '2026-12-06', bankDate: '2026-12-06', month: '2026-12', amount: 112, payer: '我', accountId: 'bank_ts_me', group: 'daily', subcat: '交通', item: '加油（台新簽帳卡）', status: 'paid', afterLastReconcile: false, note: '' },
-        { id: 't607', type: 'expense', date: '2026-12-06', bankDate: '2026-12-06', month: '2026-12', amount: 419, payer: '我', accountId: 'bank_ts_me', group: 'daily', subcat: '日用雜貨', item: '九乘九（台新簽帳卡）', status: 'paid', afterLastReconcile: false, note: '' },
-        { id: 't608', type: 'expense', date: '2026-12-06', bankDate: '2026-12-07', month: '2026-12', amount: 1780, payer: '我', accountId: 'cc_ts_me', group: 'bulk', subcat: '網購服飾美妝', item: '蝦皮衣著美妝', status: 'paid', afterLastReconcile: false, note: '我的台新信用卡' },
-        { id: 't609', type: 'expense', date: '2026-12-06', bankDate: '2026-12-07', month: '2026-12', amount: 2312, payer: '我', accountId: 'cc_ts_me', group: 'bulk', subcat: '節慶佈置', item: '淘寶聖誕用品', status: 'paid', afterLastReconcile: false, note: '我的台新信用卡' },
-        { id: 't610', type: 'expense', date: '2026-12-06', bankDate: '2026-12-06', month: '2026-12', amount: 60, payer: '先生', accountId: 'wallet_hus', group: 'daily', subcat: '餐飲', item: '飲料', status: 'paid', afterLastReconcile: false, note: '' },
-        { id: 't611', type: 'expense', date: '2026-12-06', bankDate: '2026-12-06', month: '2026-12', amount: 260, payer: '先生', accountId: 'wallet_hus', group: 'personal', subcat: '菸酒嗜好', item: '菸', status: 'paid', afterLastReconcile: false, note: '' },
+        { id: 't601', type: 'expense', date: '2026-12-06', bankDate: '2026-12-06', month: '2026-12', amount: 490, payer: '我', accountId: 'wallet_me', group: 'daily', subcat: '餐飲', tag: '日常', item: '午餐', status: 'paid', afterLastReconcile: false, note: '' },
+        { id: 't602', type: 'expense', date: '2026-12-06', bankDate: '2026-12-06', month: '2026-12', amount: 100, payer: '我', accountId: 'wallet_me', group: 'daily', subcat: '餐飲', tag: '日常', item: '飲料', status: 'paid', afterLastReconcile: false, note: '' },
+        { id: 't603', type: 'expense', date: '2026-12-06', bankDate: '2026-12-06', month: '2026-12', amount: 200, payer: '我', accountId: 'wallet_me', group: 'daily', subcat: '育兒', tag: '育兒', item: '玩具', status: 'paid', afterLastReconcile: false, note: '' },
+        { id: 't604', type: 'expense', date: '2026-12-06', bankDate: '2026-12-06', month: '2026-12', amount: 30, payer: '我', accountId: 'wallet_me', group: 'daily', subcat: '交通', tag: '日常', item: '停車', status: 'paid', afterLastReconcile: false, note: '' },
+        { id: 't605', type: 'expense', date: '2026-12-06', bankDate: '2026-12-06', month: '2026-12', amount: 880, payer: '我', accountId: 'wallet_me', group: 'daily', subcat: '餐飲', tag: '聖誕', item: '聖誕市集晚餐', status: 'paid', afterLastReconcile: false, note: '' },
+        { id: 't606', type: 'expense', date: '2026-12-06', bankDate: '2026-12-06', month: '2026-12', amount: 112, payer: '我', accountId: 'bank_ts_me', group: 'daily', subcat: '交通', tag: '日常', item: '加油（台新簽帳卡）', status: 'paid', afterLastReconcile: false, note: '' },
+        { id: 't607', type: 'expense', date: '2026-12-06', bankDate: '2026-12-06', month: '2026-12', amount: 419, payer: '我', accountId: 'bank_ts_me', group: 'daily', subcat: '日用雜貨', tag: '日常', item: '九乘九（台新簽帳卡）', status: 'paid', afterLastReconcile: false, note: '' },
+        { id: 't608', type: 'expense', date: '2026-12-06', bankDate: '2026-12-07', month: '2026-12', amount: 1780, payer: '我', accountId: 'cc_ts_me', group: 'bulk', subcat: '網購服飾美妝', tag: '日常', item: '蝦皮衣著美妝', status: 'paid', afterLastReconcile: false, note: '我的台新信用卡' },
+        { id: 't609', type: 'expense', date: '2026-12-06', bankDate: '2026-12-07', month: '2026-12', amount: 2312, payer: '我', accountId: 'cc_ts_me', group: 'bulk', subcat: '節慶佈置', tag: '聖誕', item: '淘寶聖誕用品', status: 'paid', afterLastReconcile: false, note: '我的台新信用卡' },
+        { id: 't610', type: 'expense', date: '2026-12-06', bankDate: '2026-12-06', month: '2026-12', amount: 60, payer: '先生', accountId: 'wallet_hus', group: 'daily', subcat: '餐飲', tag: '日常', item: '飲料', status: 'paid', afterLastReconcile: false, note: '' },
+        { id: 't611', type: 'expense', date: '2026-12-06', bankDate: '2026-12-06', month: '2026-12', amount: 260, payer: '先生', accountId: 'wallet_hus', group: 'personal', subcat: '菸酒嗜好', tag: '日常', item: '菸', status: 'paid', afterLastReconcile: false, note: '' },
+
         // 12/7
-        { id: 't701', type: 'expense', date: '2026-12-07', bankDate: '2026-12-07', month: '2026-12', amount: 130, payer: '我', accountId: 'wallet_me', group: 'daily', subcat: '餐飲', item: '午餐', status: 'paid', afterLastReconcile: false, note: '' },
-        { id: 't702', type: 'expense', date: '2026-12-07', bankDate: '2026-12-07', month: '2026-12', amount: 265, payer: '我', accountId: 'bank_ts_me', group: 'daily', subcat: '餐飲', item: '飯包（台新簽帳卡）', status: 'paid', afterLastReconcile: false, note: '' },
-        { id: 't703', type: 'expense', date: '2026-12-07', bankDate: '2026-12-08', month: '2026-12', amount: 389, payer: '我', accountId: 'cc_ts_me', group: 'bulk', subcat: '節慶佈置', item: '淘寶聖誕用品', status: 'paid', afterLastReconcile: false, note: '我的台新信用卡' },
-        { id: 't704', type: 'expense', date: '2026-12-07', bankDate: '2026-12-08', month: '2026-12', amount: 4000, payer: '我', accountId: 'cc_ts_me', group: 'personal', subcat: '學習進修', item: '人類圖學費本期（1/3期）', status: 'paid', afterLastReconcile: false, note: '共三期每期4,000，另兩期8,000待出帳' },
-        { id: 't705', type: 'expense', date: '2026-12-07', bankDate: '2026-12-07', month: '2026-12', amount: 1650, payer: '我', accountId: 'bank_ts_me', group: 'daily', subcat: '交通', item: '爸爸汽車油錢（台新活儲）', status: 'paid', afterLastReconcile: false, note: '' },
-        { id: 't706', type: 'expense', date: '2026-12-07', bankDate: '2026-12-07', month: '2026-12', amount: 255, payer: '我', accountId: 'stored_sbux', group: 'daily', subcat: '餐飲', item: '星巴克自用', status: 'paid', afterLastReconcile: false, note: '儲值扣款405（自用255+代墊150）' },
-        { id: 't707', type: 'expense', date: '2026-12-07', bankDate: '2026-12-07', month: '2026-12', amount: 195, payer: '先生', accountId: 'wallet_hus', group: 'daily', subcat: '餐飲', item: '餐費', status: 'paid', afterLastReconcile: false, note: '' },
+        { id: 't701', type: 'expense', date: '2026-12-07', bankDate: '2026-12-07', month: '2026-12', amount: 130, payer: '我', accountId: 'wallet_me', group: 'daily', subcat: '餐飲', tag: '日常', item: '午餐', status: 'paid', afterLastReconcile: false, note: '' },
+        { id: 't702', type: 'expense', date: '2026-12-07', bankDate: '2026-12-07', month: '2026-12', amount: 265, payer: '我', accountId: 'bank_ts_me', group: 'daily', subcat: '餐飲', tag: '日常', item: '飯包（台新簽帳卡）', status: 'paid', afterLastReconcile: false, note: '' },
+        { id: 't703', type: 'expense', date: '2026-12-07', bankDate: '2026-12-08', month: '2026-12', amount: 389, payer: '我', accountId: 'cc_ts_me', group: 'bulk', subcat: '節慶佈置', tag: '聖誕', item: '淘寶聖誕用品', status: 'paid', afterLastReconcile: false, note: '我的台新信用卡' },
+        { id: 't704', type: 'expense', date: '2026-12-07', bankDate: '2026-12-08', month: '2026-12', amount: 4000, payer: '我', accountId: 'cc_ts_me', group: 'personal', subcat: '學習進修', tag: '日常', item: '人類圖學費本期（1/3期）', status: 'paid', afterLastReconcile: false, note: '共三期每期4,000，另兩期8,000待出帳' },
+        { id: 't705', type: 'expense', date: '2026-12-07', bankDate: '2026-12-07', month: '2026-12', amount: 1650, payer: '我', accountId: 'bank_ts_me', group: 'daily', subcat: '交通', tag: '日常', item: '爸爸汽車油錢（台新活儲）', status: 'paid', afterLastReconcile: false, note: '' },
+        { id: 't706', type: 'expense', date: '2026-12-07', bankDate: '2026-12-07', month: '2026-12', amount: 255, payer: '我', accountId: 'stored_sbux', group: 'daily', subcat: '餐飲', tag: '日常', item: '星巴克自用', status: 'paid', afterLastReconcile: false, note: '儲值扣款405（自用255+代墊150）' },
+        { id: 't707', type: 'expense', date: '2026-12-07', bankDate: '2026-12-07', month: '2026-12', amount: 195, payer: '先生', accountId: 'wallet_hus', group: 'daily', subcat: '餐飲', tag: '日常', item: '餐費', status: 'paid', afterLastReconcile: false, note: '' },
+
         // 12/8
-        { id: 't801', type: 'expense', date: '2026-12-08', bankDate: '2026-12-08', month: '2026-12', amount: 180, payer: '先生', accountId: 'wallet_hus', group: 'daily', subcat: '餐飲', item: '午餐', status: 'paid', afterLastReconcile: false, note: '' },
-        { id: 't802', type: 'expense', date: '2026-12-08', bankDate: '2026-12-08', month: '2026-12', amount: 210, payer: '先生', accountId: 'wallet_hus', group: 'daily', subcat: '餐飲', item: '餐費', status: 'paid', afterLastReconcile: false, note: '' },
-        { id: 't803', type: 'expense', date: '2026-12-08', bankDate: '2026-12-08', month: '2026-12', amount: 345, payer: '我', accountId: 'bank_ts_me', group: 'daily', subcat: '醫療', item: '忠純藥局（台新簽帳卡）', status: 'paid', afterLastReconcile: false, note: '' },
-        { id: 't804', type: 'expense', date: '2026-12-08', bankDate: '2026-12-08', month: '2026-12', amount: 2082, payer: '我', accountId: 'bank_ts_me', group: 'daily', subcat: '帳單通訊', item: '遠傳電信費（台新活儲）', status: 'paid', afterLastReconcile: false, note: '' },
-        { id: 't805', type: 'expense', date: '2026-12-08', bankDate: '2026-12-08', month: '2026-12', amount: 200, payer: '我', accountId: 'wallet_me', group: 'daily', subcat: '醫療', item: '帶小孩看診', status: 'paid', afterLastReconcile: false, note: '' },
+        { id: 't801', type: 'expense', date: '2026-12-08', bankDate: '2026-12-08', month: '2026-12', amount: 180, payer: '先生', accountId: 'wallet_hus', group: 'daily', subcat: '餐飲', tag: '日常', item: '午餐', status: 'paid', afterLastReconcile: false, note: '' },
+        { id: 't802', type: 'expense', date: '2026-12-08', bankDate: '2026-12-08', month: '2026-12', amount: 210, payer: '先生', accountId: 'wallet_hus', group: 'daily', subcat: '餐飲', tag: '日常', item: '餐費', status: 'paid', afterLastReconcile: false, note: '' },
+        { id: 't803', type: 'expense', date: '2026-12-08', bankDate: '2026-12-08', month: '2026-12', amount: 345, payer: '我', accountId: 'bank_ts_me', group: 'daily', subcat: '醫療', tag: '日常', item: '忠純藥局（台新簽帳卡）', status: 'paid', afterLastReconcile: false, note: '' },
+        { id: 't804', type: 'expense', date: '2026-12-08', bankDate: '2026-12-08', month: '2026-12', amount: 2082, payer: '我', accountId: 'bank_ts_me', group: 'daily', subcat: '帳單通訊', tag: '日常', item: '遠傳電信費（台新活儲）', status: 'paid', afterLastReconcile: false, note: '' },
+        { id: 't805', type: 'expense', date: '2026-12-08', bankDate: '2026-12-08', month: '2026-12', amount: 200, payer: '我', accountId: 'wallet_me', group: 'daily', subcat: '醫療', tag: '育兒', item: '帶小孩看診', status: 'paid', afterLastReconcile: false, note: '' },
+
         // 12/9
-        { id: 't901', type: 'expense', date: '2026-12-09', bankDate: '2026-12-09', month: '2026-12', amount: 65, payer: '我', accountId: 'bank_ts_me', group: 'daily', subcat: '餐飲', item: '超商（台新簽帳卡）', status: 'paid', afterLastReconcile: false, note: '' },
-        { id: 't902', type: 'expense', date: '2026-12-09', bankDate: '2026-12-09', month: '2026-12', amount: 2200, payer: '我', accountId: 'bank_ts_me', group: 'personal', subcat: '紓壓美容', item: '按摩（訂金1,000＋尾款1,200）', status: 'paid', afterLastReconcile: false, note: '12/7訂金1,000與12/9尾款1,200合併為同一次服務' },
-        { id: 't903', type: 'expense', date: '2026-12-09', bankDate: '2026-12-09', month: '2026-12', amount: 885, payer: '先生', accountId: 'wallet_hus', group: 'daily', subcat: '餐飲', item: '餐費', status: 'paid', afterLastReconcile: false, note: '' },
-        { id: 't904', type: 'expense', date: '2026-12-09', bankDate: '2026-12-09', month: '2026-12', amount: 400, payer: '先生', accountId: 'wallet_hus', group: 'daily', subcat: '醫療', item: '看診', status: 'paid', afterLastReconcile: false, note: '' },
-        // Fixed
-        { id: 'tf1', type: 'fixed_expense', date: '2026-12-05', bankDate: '2026-12-05', month: '2026-12', amount: 18904, payer: '先生', accountId: 'bank_ts_hus', group: 'fixed', subcat: '二寶學費', item: '二寶學費實繳', status: 'paid', afterLastReconcile: false, note: '原預算20,350，實繳18,904' },
-        { id: 'tf2', type: 'fixed_expense', date: '2026-12-06', bankDate: '2026-12-06', month: '2026-12', amount: 4723, payer: '我', accountId: 'bank_bot', group: 'fixed', subcat: '學貸', item: '學貸實繳', status: 'paid', afterLastReconcile: false, note: '臺銀扣款' },
+        { id: 't901', type: 'expense', date: '2026-12-09', bankDate: '2026-12-09', month: '2026-12', amount: 65, payer: '我', accountId: 'bank_ts_me', group: 'daily', subcat: '餐飲', tag: '日常', item: '超商（台新簽帳卡）', status: 'paid', afterLastReconcile: false, note: '' },
+        { id: 't902', type: 'expense', date: '2026-12-09', bankDate: '2026-12-09', month: '2026-12', amount: 2200, payer: '我', accountId: 'bank_ts_me', group: 'personal', subcat: '紓壓美容', tag: '日常', item: '按摩（訂金1,000＋尾款1,200）', status: 'paid', afterLastReconcile: false, note: '12/7訂金1,000與12/9尾款1,200合併為同一次服務' },
+        { id: 't903', type: 'expense', date: '2026-12-09', bankDate: '2026-12-09', month: '2026-12', amount: 885, payer: '先生', accountId: 'wallet_hus', group: 'daily', subcat: '餐飲', tag: '日常', item: '餐費', status: 'paid', afterLastReconcile: false, note: '' },
+        { id: 't904', type: 'expense', date: '2026-12-09', bankDate: '2026-12-09', month: '2026-12', amount: 400, payer: '先生', accountId: 'wallet_hus', group: 'daily', subcat: '醫療', tag: '日常', item: '看診', status: 'paid', afterLastReconcile: false, note: '' },
+
+        // 12/11 & 12/12 (from user screenshot)
+        { id: 't1101', type: 'expense', date: '2026-12-11', bankDate: '2026-12-11', month: '2026-12', amount: 100, payer: '我', accountId: 'wallet_me', group: 'daily', subcat: '餐飲', tag: '日常', item: '早餐', status: 'paid', afterLastReconcile: true, note: '' },
+        { id: 't1102', type: 'expense', date: '2026-12-11', bankDate: '2026-12-11', month: '2026-12', amount: 164, payer: '我', accountId: 'wallet_me', group: 'daily', subcat: '餐飲', tag: '日常', item: '午餐', status: 'paid', afterLastReconcile: true, note: '' },
+        { id: 't1103', type: 'expense', date: '2026-12-11', bankDate: '2026-12-11', month: '2026-12', amount: 220, payer: '我', accountId: 'wallet_me', group: 'daily', subcat: '醫療', tag: '日常', item: '醫療', status: 'paid', afterLastReconcile: true, note: '' },
+        { id: 't1201', type: 'expense', date: '2026-12-12', bankDate: '2026-12-12', month: '2026-12', amount: 60, payer: '我', accountId: 'wallet_me', group: 'daily', subcat: '交通', tag: '日常', item: '停車費', status: 'paid', afterLastReconcile: true, note: '' },
+        { id: 't1202', type: 'expense', date: '2026-12-12', bankDate: '2026-12-12', month: '2026-12', amount: 220, payer: '我', accountId: 'wallet_me', group: 'daily', subcat: '醫療', tag: '日常', item: '看診掛號', status: 'paid', afterLastReconcile: true, note: '' },
+
+        // Fixed & Non-consumption Household Outflows
+        { id: 'tf1', type: 'fixed_expense', date: '2026-12-05', bankDate: '2026-12-05', month: '2026-12', amount: 18904, payer: '先生', accountId: 'bank_ts_hus', group: 'fixed', subcat: '二寶學費', tag: '育兒', item: '二寶學費實繳', status: 'paid', afterLastReconcile: false, note: '原預算20,350，實繳18,904' },
+        { id: 'tf2', type: 'fixed_expense', date: '2026-12-06', bankDate: '2026-12-06', month: '2026-12', amount: 4723, payer: '我', accountId: 'bank_bot', group: 'fixed', subcat: '學貸', tag: '日常', item: '學貸實繳', status: 'paid', afterLastReconcile: false, note: '臺銀扣款' },
+
         // Income
-        { id: 'ti1', type: 'income', date: '2026-12-05', bankDate: '2026-12-05', month: '2026-12', amount: 25351, payer: '我', accountId: 'bank_ts_me', group: 'income', subcat: '正職薪資', item: '我的正職薪資', status: 'paid', afterLastReconcile: false, note: '先生正職薪資尚未登記' },
-        { id: 'ti2', type: 'income', date: '2026-12-04', bankDate: '2026-12-04', month: '2026-12', amount: 27000, payer: '先生', accountId: 'wallet_hus', group: 'income', subcat: '長輩支援', item: '媽媽支援現金', status: 'paid', afterLastReconcile: false, note: '先生現金收訖' },
-        { id: 'ti3', type: 'income', date: '2026-12-02', bankDate: '2026-11-30', month: '2026-12', amount: 15600, payer: '共用', accountId: 'bank_post', group: 'income', subcat: '托育補助', item: '托育補助（上月已入郵局、本月列收入）', status: 'paid', afterLastReconcile: false, note: '不重複加計郵局期初餘額' },
-        { id: 'ti4', type: 'income', date: '2026-12-06', bankDate: '2026-12-06', month: '2026-12', amount: 2714, payer: '我', accountId: 'bank_ts_me', group: 'income', subcat: '貼圖／副業', item: '貼圖收入', status: 'paid', afterLastReconcile: false, note: '' },
-        { id: 'ti5', type: 'income', date: '2026-12-06', bankDate: '2026-12-06', month: '2026-12', amount: 500, payer: '我', accountId: 'bank_ts_me', group: 'income', subcat: '發票／回饋', item: '發票中獎', status: 'paid', afterLastReconcile: false, note: '' },
-        { id: 'ti6', type: 'income', date: '2026-12-06', bankDate: '2026-12-06', month: '2026-12', amount: 1, payer: '我', accountId: 'bank_ts_me', group: 'income', subcat: '發票／回饋', item: '簽帳卡回饋', status: 'paid', afterLastReconcile: false, note: '' },
-        { id: 'ti7', type: 'income', date: '2026-12-09', bankDate: '2026-12-09', month: '2026-12', amount: 1000, payer: '先生', accountId: 'wallet_hus', group: 'income', subcat: '打工／接案', item: '媽媽給先生打工收入', status: 'paid', afterLastReconcile: false, note: '12/9數錢前已收到' },
-        // Transfers & Card Payments
-        { id: 'tr1', type: 'transfer', date: '2026-12-02', bankDate: '2026-12-02', month: '2026-12', amount: 50000, payer: '先生', fromAccountId: 'bank_chb_dig', toAccountId: 'bank_ts_me', group: 'transfer', subcat: '銀行互轉', item: '先生彰銀轉我的台新', status: 'paid', afterLastReconcile: false, note: '' },
-        { id: 'tr2', type: 'transfer', date: '2026-12-02', bankDate: '2026-12-02', month: '2026-12', amount: 14228, payer: '先生', fromAccountId: 'bank_chb_dig', toAccountId: 'bank_fubon_hus', group: 'transfer', subcat: '銀行互轉', item: '先生彰銀轉先生富邦活儲', status: 'paid', afterLastReconcile: false, note: '備繳富邦卡費' },
-        { id: 'tr3', type: 'transfer', date: '2026-12-02', bankDate: '2026-12-02', month: '2026-12', amount: 250, payer: '我', fromAccountId: 'bank_ts_me', toAccountId: 'bank_sinopac', group: 'transfer', subcat: '銀行互轉', item: '我的台新轉永豐', status: 'paid', afterLastReconcile: false, note: '' },
-        { id: 'tr4', type: 'transfer', date: '2026-12-02', bankDate: '2026-12-02', month: '2026-12', amount: 5000, payer: '我', fromAccountId: 'bank_ts_me', toAccountId: 'bank_bot', group: 'transfer', subcat: '銀行互轉', item: '我的台新轉臺銀', status: 'paid', afterLastReconcile: false, note: '備繳學貸' },
-        { id: 'tr5', type: 'transfer', date: '2026-12-02', bankDate: '2026-12-02', month: '2026-12', amount: 15588, payer: '先生', fromAccountId: 'bank_post', toAccountId: 'bank_ts_hus', group: 'transfer', subcat: '銀行互轉', item: '郵局托育補助轉先生台新（實收）', status: 'paid', afterLastReconcile: false, note: '原15,600扣手續費12' },
-        { id: 'tr6', type: 'transfer', date: '2026-12-04', bankDate: '2026-12-04', month: '2026-12', amount: 3000, payer: '先生', fromAccountId: 'wallet_hus', toAccountId: 'wallet_me', group: 'transfer', subcat: '夫妻互轉', item: '先生給我現金 3,000', status: 'paid', afterLastReconcile: false, note: '夫妻內部移轉' },
-        { id: 'tr7', type: 'transfer', date: '2026-12-07', bankDate: '2026-12-07', month: '2026-12', amount: 12000, payer: '先生', fromAccountId: 'bank_chb_dig', toAccountId: 'bank_ts_hus', group: 'transfer', subcat: '銀行互轉', item: '先生彰銀轉自己台新', status: 'paid', afterLastReconcile: false, note: '' },
-        { id: 'tr8', type: 'transfer', date: '2026-12-08', bankDate: '2026-12-08', month: '2026-12', amount: 500, payer: '我', fromAccountId: 'external_refund', toAccountId: 'wallet_me', group: 'refund', subcat: '押金收回', item: '收回 12/5 看診押金退款進我錢包', status: 'paid', afterLastReconcile: false, note: '連回12/5先生看診700（實際看診200＋押金500）' },
-        { id: 'tr9', type: 'transfer', date: '2026-12-09', bankDate: '2026-12-09', month: '2026-12', amount: 104, payer: '先生', fromAccountId: 'wallet_hus', toAccountId: 'piggy_hus', group: 'transfer', subcat: '存錢筒移轉', item: '先生存錢筒暫列 104', status: 'paid', afterLastReconcile: false, note: '算內部移轉' },
-        { id: 'cp1', type: 'card_payment', date: '2026-12-03', bankDate: '2026-12-03', month: '2026-12', amount: 641, payer: '我', fromAccountId: 'bank_sinopac', toAccountId: 'cc_sinopac_me', group: 'card_payment', subcat: '繳卡費', item: '繳我的永豐卡費', status: 'paid', afterLastReconcile: false, note: '原消費不重複計算' },
-        { id: 'cp2', type: 'card_payment', date: '2026-12-05', bankDate: '2026-12-05', month: '2026-12', amount: 14228, payer: '先生', fromAccountId: 'bank_fubon_hus', toAccountId: 'cc_fubon_hus', group: 'card_payment', subcat: '繳卡費', item: '繳先生富邦卡費', status: 'paid', afterLastReconcile: false, note: '含11/30好市多5,940等前期帳單' },
-        { id: 'cp3', type: 'card_payment', date: '2026-12-07', bankDate: '2026-12-07', month: '2026-12', amount: 26213, payer: '先生', fromAccountId: 'bank_ts_hus', toAccountId: 'cc_ts_hus', group: 'card_payment', subcat: '繳卡費', item: '繳先生台新卡費', status: 'paid', afterLastReconcile: false, note: '原消費不重複計算' },
-        { id: 'cp4', type: 'card_payment', date: '2026-12-07', bankDate: '2026-12-07', month: '2026-12', amount: 26000, payer: '我', fromAccountId: 'bank_ts_me', toAccountId: 'cc_ts_me', group: 'card_payment', subcat: '繳卡費', item: '繳我的台新兩張卡費', status: 'paid', afterLastReconcile: false, note: '銀行帳務日12/7' }
+        { id: 'ti1', type: 'income', date: '2026-12-05', bankDate: '2026-12-05', month: '2026-12', amount: 25351, payer: '我', accountId: 'bank_ts_me', group: 'income', subcat: '正職薪資', tag: '日常', item: '我的正職薪資', status: 'paid', afterLastReconcile: false, note: '先生正職薪資尚未登記' },
+        { id: 'ti2', type: 'income', date: '2026-12-04', bankDate: '2026-12-04', month: '2026-12', amount: 27000, payer: '先生', accountId: 'wallet_hus', group: 'income', subcat: '長輩支援', tag: '日常', item: '媽媽支援現金', status: 'paid', afterLastReconcile: false, note: '先生現金收訖' },
+        { id: 'ti3', type: 'income', date: '2026-12-02', bankDate: '2026-11-30', month: '2026-12', amount: 15600, payer: '共用', accountId: 'bank_post', group: 'income', subcat: '托育補助', tag: '育兒', item: '托育補助（上月已入郵局、本月列收入）', status: 'paid', afterLastReconcile: false, note: '不重複加計郵局期初餘額' },
+        { id: 'ti4', type: 'income', date: '2026-12-06', bankDate: '2026-12-06', month: '2026-12', amount: 2714, payer: '我', accountId: 'bank_ts_me', group: 'income', subcat: '貼圖／副業', tag: '日常', item: '貼圖收入', status: 'paid', afterLastReconcile: false, note: '' },
+        { id: 'ti5', type: 'income', date: '2026-12-06', bankDate: '2026-12-06', month: '2026-12', amount: 500, payer: '我', accountId: 'bank_ts_me', group: 'income', subcat: '發票／回饋', tag: '日常', item: '發票中獎', status: 'paid', afterLastReconcile: false, note: '' },
+        { id: 'ti6', type: 'income', date: '2026-12-06', bankDate: '2026-12-06', month: '2026-12', amount: 1, payer: '我', accountId: 'bank_ts_me', group: 'income', subcat: '發票／回饋', tag: '日常', item: '簽帳卡回饋', status: 'paid', afterLastReconcile: false, note: '' },
+        { id: 'ti7', type: 'income', date: '2026-12-09', bankDate: '2026-12-09', month: '2026-12', amount: 1000, payer: '先生', accountId: 'wallet_hus', group: 'income', subcat: '打工／接案', tag: '日常', item: '媽媽給先生打工收入', status: 'paid', afterLastReconcile: false, note: '12/9數錢前已收到' },
+
+        // Transfers & Debts & Card Payments
+        { id: 'tr1', type: 'transfer', date: '2026-12-02', bankDate: '2026-12-02', month: '2026-12', amount: 50000, payer: '先生', fromAccountId: 'bank_chb_dig', toAccountId: 'bank_ts_me', group: 'transfer', subcat: '銀行互轉', tag: '日常', item: '先生彰銀轉我的台新', status: 'paid', afterLastReconcile: false, note: '' },
+        { id: 'tr2', type: 'transfer', date: '2026-12-02', bankDate: '2026-12-02', month: '2026-12', amount: 14228, payer: '先生', fromAccountId: 'bank_chb_dig', toAccountId: 'bank_fubon_hus', group: 'transfer', subcat: '銀行互轉', tag: '日常', item: '先生彰銀轉先生富邦活儲', status: 'paid', afterLastReconcile: false, note: '備繳富邦卡費' },
+        { id: 'tr3', type: 'transfer', date: '2026-12-02', bankDate: '2026-12-02', month: '2026-12', amount: 250, payer: '我', fromAccountId: 'bank_ts_me', toAccountId: 'bank_sinopac', group: 'transfer', subcat: '銀行互轉', tag: '日常', item: '我的台新轉永豐', status: 'paid', afterLastReconcile: false, note: '' },
+        { id: 'tr4', type: 'transfer', date: '2026-12-02', bankDate: '2026-12-02', month: '2026-12', amount: 5000, payer: '我', fromAccountId: 'bank_ts_me', toAccountId: 'bank_bot', group: 'transfer', subcat: '銀行互轉', tag: '日常', item: '我的台新轉臺銀', status: 'paid', afterLastReconcile: false, note: '備繳學貸' },
+        { id: 'tr5', type: 'transfer', date: '2026-12-02', bankDate: '2026-12-02', month: '2026-12', amount: 15588, payer: '先生', fromAccountId: 'bank_post', toAccountId: 'bank_ts_hus', group: 'transfer', subcat: '銀行互轉', tag: '日常', item: '郵局托育補助轉先生台新（實收）', status: 'paid', afterLastReconcile: false, note: '原15,600扣手續費12' },
+        { id: 'tr6', type: 'transfer', date: '2026-12-04', bankDate: '2026-12-04', month: '2026-12', amount: 3000, payer: '先生', fromAccountId: 'wallet_hus', toAccountId: 'wallet_me', group: 'transfer', subcat: '夫妻互轉', tag: '日常', item: '先生給我現金 3,000', status: 'paid', afterLastReconcile: false, note: '夫妻內部移轉' },
+        { id: 'tr7', type: 'transfer', date: '2026-12-07', bankDate: '2026-12-07', month: '2026-12', amount: 12000, payer: '先生', fromAccountId: 'bank_chb_dig', toAccountId: 'bank_ts_hus', group: 'transfer', subcat: '銀行互轉', tag: '日常', item: '先生彰銀轉自己台新', status: 'paid', afterLastReconcile: false, note: '' },
+        { id: 'tr8', type: 'transfer', date: '2026-12-08', bankDate: '2026-12-08', month: '2026-12', amount: 500, payer: '我', fromAccountId: 'external_refund', toAccountId: 'wallet_me', group: 'refund', subcat: '押金收回', tag: '日常', item: '收回 12/5 看診押金退款進我錢包', status: 'paid', afterLastReconcile: false, note: '連回12/5先生看診700（實際看診200＋押金500）' },
+        { id: 'tr9', type: 'transfer', date: '2026-12-09', bankDate: '2026-12-09', month: '2026-12', amount: 104, payer: '先生', fromAccountId: 'wallet_hus', toAccountId: 'piggy_hus', group: 'transfer', subcat: '存錢筒移轉', tag: '日常', item: '先生存錢筒暫列 104', status: 'paid', afterLastReconcile: false, note: '算內部移轉' },
+        { id: 'tr1101', type: 'transfer', date: '2026-12-11', bankDate: '2026-12-11', month: '2026-12', amount: 100, payer: '我', fromAccountId: 'external_refund', toAccountId: 'wallet_me', group: 'debt', subcat: '借入周轉', tag: '日常', item: '向李明借入款項', status: 'paid', afterLastReconcile: true, note: '不計入當日消費支出' },
+
+        // Four Card Payments
+        { id: 'cp1', type: 'card_payment', date: '2026-12-03', bankDate: '2026-12-03', month: '2026-12', amount: 641, payer: '我', fromAccountId: 'bank_sinopac', toAccountId: 'cc_sinopac_me', group: 'card_payment', subcat: '繳卡費', tag: '日常', item: '繳我的永豐卡費', status: 'paid', afterLastReconcile: false, note: '原消費不重複計算' },
+        { id: 'cp2', type: 'card_payment', date: '2026-12-05', bankDate: '2026-12-05', month: '2026-12', amount: 14228, payer: '先生', fromAccountId: 'bank_fubon_hus', toAccountId: 'cc_fubon_hus', group: 'card_payment', subcat: '繳卡費', tag: '日常', item: '繳先生富邦卡費', status: 'paid', afterLastReconcile: false, note: '含11/30好市多5,940等前期帳單' },
+        { id: 'cp3', type: 'card_payment', date: '2026-12-07', bankDate: '2026-12-07', month: '2026-12', amount: 26213, payer: '先生', fromAccountId: 'bank_ts_hus', toAccountId: 'cc_ts_hus', group: 'card_payment', subcat: '繳卡費', tag: '日常', item: '繳先生台新卡費', status: 'paid', afterLastReconcile: false, note: '原消費不重複計算' },
+        { id: 'cp4', type: 'card_payment', date: '2026-12-07', bankDate: '2026-12-07', month: '2026-12', amount: 26000, payer: '我', fromAccountId: 'bank_ts_me', toAccountId: 'cc_ts_me', group: 'card_payment', subcat: '繳卡費', tag: '日常', item: '繳我的台新兩張卡費', status: 'paid', afterLastReconcile: false, note: '銀行帳務日12/7' }
       ]
     };
 
     let state = loadState();
     let currentTab = 'overview';
-    let selectedMonth = TODAY_STR.slice(0, 7);
+    let selectedMonth = '2026-12';
     let expandedGroup = null;
+    let selectedOverviewTag = 'all';
     let lastCreatedTxId = null;
 
-    // Quick Entry UI State
     let entryState = {
       mode: 'expense',
       expr: '0',
       subcat: '餐飲',
       customSubcat: '',
+      tag: '日常',
+      customTag: '',
       item: '',
       payer: '我',
       accountId: 'wallet_me',
       toAccountId: 'wallet_me',
       debtSubtype: 'other_paid_for_me',
       counterparty: '',
-      targetDebtId: '',
-      syncToFixed: true,
       date: TODAY_STR,
       status: 'paid',
       note: '',
@@ -361,14 +387,15 @@
     let reconcileState = {
       filterGroup: 'all',
       selectedAccountId: 'wallet_me',
-      actualInput: '1200'
+      actualInput: String(state.accounts[0]?.balance ?? 536)
     };
 
     let ledgerFilter = {
-      month: 'all',
+      month: '2026-12',
       payer: 'all',
       accountId: 'all',
       group: 'all',
+      tag: 'all',
       status: 'all',
       keyword: ''
     };
@@ -389,6 +416,7 @@
       if (SUBCAT_TO_GROUP[sc]) return SUBCAT_TO_GROUP[sc];
       for (const g of BUDGET_GROUPS) {
         if (g.subcats.includes(sc)) return g.id;
+        if ((state.customSubcatsByGroup?.[g.id] || []).includes(sc)) return g.id;
       }
       return 'personal';
     }
@@ -398,28 +426,13 @@
         const saved = localStorage.getItem(STORAGE_KEY);
         if (saved) {
           const parsed = JSON.parse(saved);
-          // Migrate old borrowed debts into fixedBudgetItems if missing
-          if (parsed.debtsAndReceivables && parsed.fixedBudgetItems) {
-            parsed.debtsAndReceivables.forEach(d => {
-              if (d.kind === 'payable_installment' && d.status === 'open') {
-                const exists = parsed.fixedBudgetItems.some(f => f.linkedDebtId === d.id || f.name.includes(d.counterparty));
-                if (!exists) {
-                  parsed.fixedBudgetItems.push({
-                    id: 'fb_auto_' + d.id,
-                    name: d.title,
-                    budget: d.amount,
-                    actual: d.remaining,
-                    status: 'pending',
-                    dueDay: d.date ? d.date.slice(5) : '待定',
-                    account: '我的錢包',
-                    linkedDebtId: d.id
-                  });
-                }
-              }
-            });
-          }
-          if (!parsed.creditLoan.draws) parsed.creditLoan.draws = [];
-          return parsed;
+          return {
+            ...INITIAL_STATE,
+            ...parsed,
+            lastAccountBySubcat: { ...(INITIAL_STATE.lastAccountBySubcat || {}), ...(parsed.lastAccountBySubcat || {}) },
+            customSubcatsByGroup: { ...(INITIAL_STATE.customSubcatsByGroup || {}), ...(parsed.customSubcatsByGroup || {}) },
+            quickTags: parsed.quickTags || INITIAL_STATE.quickTags
+          };
         }
       } catch (e) {}
       return JSON.parse(JSON.stringify(INITIAL_STATE));
@@ -442,7 +455,7 @@
 
     function getAccountName(id) {
       if (!id) return '未指定';
-      if (id === 'external_refund') return '外部往來／退款來源';
+      if (id === 'external_refund') return '外部退款／來源';
       if (id === 'unpaid_payable') return '待付款（尚未扣帳戶）';
       const acc = state.accounts.find(a => a.id === id);
       if (acc) return acc.name;
@@ -466,11 +479,17 @@
       if (!text) return;
       voiceState.transcript = text;
 
-      if (text.includes('先生') || text.includes('老公')) entryState.payer = '先生';
-      else if (text.includes('我')) entryState.payer = '我';
+      if (text.includes('先生') || text.includes('老公')) {
+        entryState.payer = '先生';
+      } else if (text.includes('我')) {
+        entryState.payer = '我';
+      }
 
-      if (text.includes('昨天') || text.includes('昨日')) entryState.date = YESTERDAY_STR;
-      else if (text.includes('今天') || text.includes('今日')) entryState.date = TODAY_STR;
+      if (text.includes('昨天') || text.includes('昨日')) {
+        entryState.date = YESTERDAY_STR;
+      } else if (text.includes('今天') || text.includes('今日')) {
+        entryState.date = TODAY_STR;
+      }
 
       if (text.includes('轉帳') || text.includes('互轉') || text.includes('轉給') || text.includes('轉入') || text.includes('存錢筒')) {
         entryState.mode = 'transfer';
@@ -498,42 +517,51 @@
         else if (text.includes('麻將') || text.includes('贏')) {
           entryState.subcat = '麻將／娛樂贏錢';
           entryState.item = '打麻將贏';
+          entryState.tag = '麻將';
         }
         entryState.accountId = entryState.payer === '先生' ? 'wallet_hus' : 'wallet_me';
       } else {
         entryState.mode = 'expense';
 
-        if (text.includes('台新卡') || text.includes('信用卡')) entryState.accountId = entryState.payer === '先生' ? 'cc_ts_hus' : 'cc_ts_me';
-        else if (text.includes('富邦')) entryState.accountId = 'cc_fubon_hus';
-        else if (text.includes('永豐')) entryState.accountId = 'cc_sinopac_me';
-        else if (text.includes('簽帳') || text.includes('活儲') || text.includes('台新')) entryState.accountId = entryState.payer === '先生' ? 'bank_ts_hus' : 'bank_ts_me';
-        else if (text.toLowerCase().includes('line') || text.includes('連加')) entryState.accountId = 'stored_linepay';
-        else if (text.includes('星巴克')) entryState.accountId = 'stored_sbux';
-        else entryState.accountId = entryState.payer === '先生' ? 'wallet_hus' : 'wallet_me';
+        if (text.includes('台新卡') || text.includes('信用卡')) {
+          entryState.accountId = entryState.payer === '先生' ? 'cc_ts_hus' : 'cc_ts_me';
+        } else if (text.includes('富邦')) {
+          entryState.accountId = 'cc_fubon_hus';
+        } else if (text.includes('永豐')) {
+          entryState.accountId = 'cc_sinopac_me';
+        } else if (text.includes('簽帳') || text.includes('活儲') || text.includes('台新')) {
+          entryState.accountId = entryState.payer === '先生' ? 'bank_ts_hus' : 'bank_ts_me';
+        } else if (text.includes('line') || text.includes('LINE') || text.includes('連加')) {
+          entryState.accountId = 'stored_linepay';
+        } else if (text.includes('星巴克')) {
+          entryState.accountId = 'stored_sbux';
+        } else {
+          entryState.accountId = entryState.payer === '先生' ? 'wallet_hus' : 'wallet_me';
+        }
 
         const rules = [
-          { kw: ['早餐'], subcat: '餐飲', item: '早餐' },
-          { kw: ['午餐', '飯包', '便當'], subcat: '餐飲', item: '午餐' },
-          { kw: ['晚餐'], subcat: '餐飲', item: '晚餐' },
-          { kw: ['飲料', '手搖', '咖啡', '星巴克'], subcat: '餐飲', item: '飲料' },
-          { kw: ['蛋糕', '麵包', '點心'], subcat: '餐飲', item: '點心蛋糕' },
-          { kw: ['餐費', '吃飯', '外送', 'foodpanda', 'ubereats'], subcat: '餐飲', item: '餐費' },
-          { kw: ['尿布', '奶粉', '玩具', '童裝', '吸鼻器', '丁丁', '育兒', '小孩'], subcat: '育兒', item: '育兒用品' },
-          { kw: ['加油', '油錢'], subcat: '交通', item: '加油' },
-          { kw: ['停車'], subcat: '交通', item: '停車費' },
-          { kw: ['保養', '修車', '機車'], subcat: '交通', item: '機車保養' },
-          { kw: ['看診', '掛號', '醫生', '診所'], subcat: '醫療', item: '看診掛號' },
-          { kw: ['藥局', '買藥'], subcat: '醫療', item: '藥局' },
-          { kw: ['全聯', '寶雅', '九乘九', '衛生紙', '日用'], subcat: '日用雜貨', item: '日用採買' },
-          { kw: ['電信', '電話費', '遠傳', '水電', '續費'], subcat: '帳單通訊', item: '帳單繳費' },
-          { kw: ['蝦皮', '衣服', '美妝'], subcat: '網購服飾美妝', item: '蝦皮網購' },
-          { kw: ['淘寶', '聖誕'], subcat: '節慶佈置', item: '淘寶採買' },
-          { kw: ['人類圖', '學費', '課程'], subcat: '學習進修', item: '課程進修' },
-          { kw: ['按摩', '美容', '美甲'], subcat: '紓壓美容', item: '按摩紓壓' },
-          { kw: ['麻將', '輸錢'], subcat: '麻將／娛樂', item: '打麻將輸' },
-          { kw: ['聚會', '聚餐'], subcat: '社交聚會', item: '聚會支出' },
-          { kw: ['罰款', '遲到'], subcat: '罰款雜支', item: '罰款' },
-          { kw: ['菸', '香菸'], subcat: '菸酒嗜好', item: '菸' }
+          { kw: ['早餐'], subcat: '餐飲', item: '早餐', tag: '日常' },
+          { kw: ['午餐', '飯包', '便當'], subcat: '餐飲', item: '午餐', tag: '日常' },
+          { kw: ['晚餐'], subcat: '餐飲', item: '晚餐', tag: '日常' },
+          { kw: ['飲料', '手搖', '咖啡', '星巴克'], subcat: '餐飲', item: '飲料', tag: '日常' },
+          { kw: ['蛋糕', '麵包', '點心'], subcat: '餐飲', item: '點心蛋糕', tag: '日常' },
+          { kw: ['餐費', '吃飯', '外送', 'foodpanda', 'ubereats'], subcat: '餐飲', item: '餐費', tag: '日常' },
+          { kw: ['尿布', '奶粉', '玩具', '童裝', '吸鼻器', '丁丁', '育兒', '小孩'], subcat: '育兒', item: '育兒用品', tag: '育兒' },
+          { kw: ['加油', '油錢'], subcat: '交通', item: '加油', tag: '日常' },
+          { kw: ['停車'], subcat: '交通', item: '停車費', tag: '日常' },
+          { kw: ['保養', '修車', '機車'], subcat: '交通', item: '機車保養', tag: '日常' },
+          { kw: ['看診', '掛號', '醫生', '診所'], subcat: '醫療', item: '看診', tag: '日常' },
+          { kw: ['藥局', '買藥'], subcat: '醫療', item: '藥局', tag: '日常' },
+          { kw: ['全聯', '寶雅', '九乘九', '衛生紙', '日用'], subcat: '日用雜貨', item: '日用採買', tag: '日常' },
+          { kw: ['電信', '電話費', '遠傳', '水電', '續費'], subcat: '帳單通訊', item: '帳單繳費', tag: '日常' },
+          { kw: ['蝦皮', '衣服', '美妝'], subcat: '網購服飾美妝', item: '蝦皮網購', tag: '日常' },
+          { kw: ['淘寶', '聖誕'], subcat: '節慶佈置', item: '淘寶採買', tag: '聖誕' },
+          { kw: ['人類圖', '學費', '課程'], subcat: '學習進修', item: '課程進修', tag: '日常' },
+          { kw: ['按摩', '美容', '美甲'], subcat: '紓壓美容', item: '按摩紓壓', tag: '日常' },
+          { kw: ['麻將', '輸錢'], subcat: '麻將／娛樂', item: '打麻將輸', tag: '麻將' },
+          { kw: ['聚會', '聚餐'], subcat: '社交聚會', item: '聚會支出', tag: '聚會' },
+          { kw: ['罰款', '遲到'], subcat: '罰款雜支', item: '罰款', tag: '日常' },
+          { kw: ['菸', '香菸'], subcat: '菸酒嗜好', item: '菸', tag: '日常' }
         ];
 
         for (const r of rules) {
@@ -541,6 +569,7 @@
           if (matchedKw) {
             entryState.subcat = r.subcat;
             entryState.item = r.item;
+            entryState.tag = r.tag;
             break;
           }
         }
@@ -551,11 +580,17 @@
         .replace(/減掉|減去|減|扣掉|扣/g, '-')
         .replace(/加上|加/g, '+');
       const exprMatch = normalizedMath.match(/\d+(?:\s*[+\-]\s*\d+)*/);
-      if (exprMatch) entryState.expr = exprMatch[0].replace(/\s+/g, '');
+      if (exprMatch) {
+        entryState.expr = exprMatch[0].replace(/\s+/g, '');
+      }
 
-      if (text.includes('未付') || text.includes('還沒付')) entryState.status = 'unpaid';
-      else if (text.includes('待確認')) entryState.status = 'pending_confirm';
-      else entryState.status = 'paid';
+      if (text.includes('未付') || text.includes('還沒付')) {
+        entryState.status = 'unpaid';
+      } else if (text.includes('待確認')) {
+        entryState.status = 'pending_confirm';
+      } else {
+        entryState.status = 'paid';
+      }
 
       voiceState.statusMsg = `已辨識：「${text}」→ 請確認下方欄位後按儲存`;
     }
@@ -591,8 +626,11 @@
           let finalTranscript = '';
           let interimTranscript = '';
           for (let i = event.resultIndex; i < event.results.length; ++i) {
-            if (event.results[i].isFinal) finalTranscript += event.results[i][0].transcript;
-            else interimTranscript += event.results[i][0].transcript;
+            if (event.results[i].isFinal) {
+              finalTranscript += event.results[i][0].transcript;
+            } else {
+              interimTranscript += event.results[i][0].transcript;
+            }
           }
           if (interimTranscript) {
             voiceState.statusMsg = `聽寫中：${interimTranscript}`;
@@ -606,9 +644,11 @@
 
         speechRecognizer.onerror = function(e) {
           voiceState.isListening = false;
-          voiceState.statusMsg = e.error === 'not-allowed'
-            ? '麥克風權限未開啟，請在 Safari 網址列左側設定允許麥克風，或改用 iPhone 捷徑語音。'
-            : '語音辨識中斷（' + e.error + '），請再按一次重試。';
+          if (e.error === 'not-allowed') {
+            voiceState.statusMsg = '麥克風權限未開啟，請在 Safari 網址列左側設定允許麥克風，或改用 iPhone 捷徑語音。';
+          } else {
+            voiceState.statusMsg = '語音辨識中斷（' + e.error + '），請再按一次重試。';
+          }
           render();
         };
 
@@ -644,8 +684,11 @@
         const diff = g.limit - spent;
 
         const subcatNamesSet = new Set(g.subcats);
+        (state.customSubcatsByGroup?.[g.id] || []).forEach(cs => subcatNamesSet.add(cs));
         gTxs.forEach(t => {
-          if (t.subcat && !isCustomSubcatOption(t.subcat)) subcatNamesSet.add(t.subcat);
+          if (t.subcat && !isCustomSubcatOption(t.subcat)) {
+            subcatNamesSet.add(t.subcat);
+          }
         });
 
         const subBreakdown = Array.from(subcatNamesSet).map(sc => {
@@ -658,8 +701,20 @@
         return { ...g, spent, diff, txs: gTxs, subBreakdown };
       });
 
+      // Lightweight tag / project summary (MOZE-inspired)
+      const tagMap = {};
+      consumptionTxs.forEach(t => {
+        const tg = t.tag || '日常';
+        if (!tagMap[tg]) tagMap[tg] = { tag: tg, spent: 0, count: 0 };
+        tagMap[tg].spent += t.amount;
+        tagMap[tg].count += 1;
+      });
+      const tagStats = Object.values(tagMap).sort((a, b) => b.spent - a.spent);
+
       const pendingFixed = state.fixedBudgetItems.filter(f => f.status !== 'paid');
       const pendingFixedTotal = pendingFixed.reduce((s, f) => s + f.actual, 0);
+      const pendingIncomeEst = Math.max(0, state.incomeBudget.total - totalIncomeReceived);
+      const projectedEndGap = (totalHouseholdSpent + pendingFixedTotal) - (totalIncomeReceived + pendingIncomeEst);
 
       return {
         totalConsumptionSpent,
@@ -670,8 +725,10 @@
         netRecordedDiff: totalIncomeReceived - totalHouseholdSpent,
         totalCardPaid,
         groupStats,
+        tagStats,
         pendingFixed,
-        pendingFixedTotal
+        pendingFixedTotal,
+        projectedEndGap
       };
     }
 
@@ -696,16 +753,14 @@
       const main = document.getElementById('main-content');
       const hTitle = document.getElementById('header-title');
       const hSub = document.getElementById('header-sub');
-      const hBadge = document.getElementById('header-month-badge');
-      hBadge.textContent = selectedMonth.replace('-', '/');
 
       if (currentTab === 'overview') {
         hTitle.textContent = '家庭財務總覽';
-        hSub.textContent = `今天 ${TODAY_STR.slice(5).replace('-', '/')}｜單位：新臺幣整數`;
+        hSub.textContent = `資料截至 ${state.cutoffDate.slice(5).replace('-', '/')}｜單位：新臺幣整數`;
         main.innerHTML = renderOverview();
       } else if (currentTab === 'entry') {
         hTitle.textContent = '快速記一筆';
-        hSub.textContent = '支援語音說一筆＋內建計算機鍵盤';
+        hSub.textContent = '智慧帶入常用帳戶・支援語音與計算機';
         main.innerHTML = renderEntry();
       } else if (currentTab === 'reconcile') {
         hTitle.textContent = '全帳戶盤點對帳';
@@ -713,7 +768,7 @@
         main.innerHTML = renderReconcile();
       } else if (currentTab === 'more') {
         hTitle.textContent = '帳務中心與備份';
-        hSub.textContent = '完整流水帳、多帳戶、信用卡、信貸還款與匯出';
+        hSub.textContent = '完整流水帳、多帳戶、信用卡、往來債務與匯出';
         main.innerHTML = renderMore();
       }
     }
@@ -721,4 +776,1923 @@
     /* ==================== 1. OVERVIEW ==================== */
     function renderOverview() {
       const m = getMonthMetrics(selectedMonth);
-      const is
+      const isOverTotal = m.consumptionRemaining < 0;
+      const walletMe = state.accounts.find(a => a.id === 'wallet_me');
+      const walletHus = state.accounts.find(a => a.id === 'wallet_hus');
+      const openReceivables = state.debtsAndReceivables.filter(d => d.kind === 'receivable' && d.status === 'open');
+      const openPayables = state.debtsAndReceivables.filter(d => d.kind === 'payable_installment' && d.status === 'open');
+      const unpaidTxs = state.transactions.filter(t => t.status === 'unpaid' || t.status === 'pending_confirm');
+
+      const filteredTagTxs = selectedMonth === '2026-12'
+        ? state.transactions.filter(t => t.month === selectedMonth && t.type === 'expense' && (selectedOverviewTag === 'all' || (t.tag || '日常') === selectedOverviewTag))
+        : [];
+
+      return `
+        <!-- Hero Remaining Consumption Card -->
+        <section class="bg-white rounded-3xl p-5 shadow-sm border border-[#E7DDD9]">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-extrabold tracking-wider uppercase text-inkMuted">本月家庭消費還剩多少</span>
+            <select onchange="selectedMonth=this.value;render()" class="text-xs font-bold bg-warmsoft text-ink px-2.5 py-1 rounded-lg border border-[#E2D6D1]">
+              <option value="2026-12" ${selectedMonth === '2026-12' ? 'selected' : ''}>2026 年 12 月</option>
+              <option value="2027-01" ${selectedMonth === '2027-01' ? 'selected' : ''}>2027 年 01 月</option>
+            </select>
+          </div>
+
+          <div class="flex items-baseline gap-2 my-1">
+            <span class="text-4xl font-black tabular-nums tracking-tight ${isOverTotal ? 'text-danger' : 'text-ink'}">
+              ${isOverTotal ? '超支 ' + fmt(Math.abs(m.consumptionRemaining)) : fmt(m.consumptionRemaining)}
+            </span>
+          </div>
+
+          <div class="flex items-center justify-between text-sm font-bold text-inkMuted mt-1">
+            <span>已花 <strong class="text-ink tabular-nums">${fmt(m.totalConsumptionSpent)}</strong> ／ 總上限 <span class="tabular-nums">${fmt(state.totalConsumptionLimit)}</span></span>
+            <span class="text-xs px-2 py-0.5 rounded-full ${isOverTotal ? 'bg-dangerBg text-danger' : 'bg-safeBg text-safe'}">
+              ${Math.round((m.totalConsumptionSpent / state.totalConsumptionLimit) * 100)}% 已用
+            </span>
+          </div>
+
+          <div class="w-full h-3 bg-warmsoft rounded-full overflow-hidden mt-3">
+            <div class="h-full rounded-full transition-all ${isOverTotal ? 'bg-danger' : 'bg-rosebrown'}" style="width: ${Math.min(100, Math.round((m.totalConsumptionSpent / state.totalConsumptionLimit) * 100))}%"></div>
+          </div>
+
+          <!-- Compact Cashflow Strip (MOZE-style clean KPI cards) -->
+          <div class="grid grid-cols-3 gap-2 mt-4 pt-3 border-t border-[#F0E8E4] text-center">
+            <div class="bg-warmsoft/70 rounded-xl p-2">
+              <div class="text-[11px] font-bold text-inkMuted">已收收入</div>
+              <div class="text-sm font-black text-safe tabular-nums mt-0.5">${fmt(m.totalIncomeReceived)}</div>
+            </div>
+            <div class="bg-warmsoft/70 rounded-xl p-2">
+              <div class="text-[11px] font-bold text-inkMuted">已記家庭支出</div>
+              <div class="text-sm font-black text-ink tabular-nums mt-0.5">${fmt(m.totalHouseholdSpent)}</div>
+            </div>
+            <div class="bg-warmsoft/70 rounded-xl p-2">
+              <div class="text-[11px] font-bold text-inkMuted">已記收支差</div>
+              <div class="text-sm font-black ${m.netRecordedDiff >= 0 ? 'text-safe' : 'text-danger'} tabular-nums mt-0.5">${m.netRecordedDiff >= 0 ? '+' : ''}${fmt(m.netRecordedDiff)}</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Three Budget Groups -->
+        <section class="space-y-2.5">
+          <div class="flex items-center justify-between px-1">
+            <h2 class="text-sm font-extrabold text-ink">三大消費預算進度（點卡片看明細）</h2>
+            <span class="text-xs text-inkMuted">點任一筆可修改</span>
+          </div>
+
+          ${m.groupStats.map(g => {
+            const over = g.diff < 0;
+            const pct = Math.min(100, Math.round((g.spent / g.limit) * 100));
+            const isOpen = expandedGroup === g.id;
+            return `
+              <div class="bg-white rounded-2xl border ${over ? 'border-danger/40' : 'border-[#E7DDD9]'} shadow-sm overflow-hidden">
+                <button onclick="expandedGroup = expandedGroup === '${g.id}' ? null : '${g.id}'; render()" class="w-full text-left p-4 btn-press">
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                      <span class="text-base font-extrabold text-ink">${g.name}</span>
+                      ${over ? `<span class="text-xs font-extrabold px-2 py-0.5 rounded-md bg-dangerBg text-danger">超支 ${fmt(Math.abs(g.diff))}</span>` : `<span class="text-xs font-bold px-2 py-0.5 rounded-md bg-safeBg text-safe">剩 ${fmt(g.diff)}</span>`}
+                    </div>
+                    <span class="text-xs font-bold text-inkMuted">${isOpen ? '收合 ▲' : '明細 ▼'}</span>
+                  </div>
+
+                  <div class="flex items-baseline justify-between mt-2 text-sm">
+                    <span class="text-inkMuted font-semibold">已花 <strong class="text-ink text-base tabular-nums">${fmt(g.spent)}</strong></span>
+                    <span class="text-xs font-bold text-inkMuted tabular-nums">上限 ${fmt(g.limit)}</span>
+                  </div>
+
+                  <div class="w-full h-2 bg-warmsoft rounded-full overflow-hidden mt-2">
+                    <div class="h-full rounded-full ${over ? 'bg-danger' : 'bg-rosebrown'}" style="width: ${pct}%"></div>
+                  </div>
+                </button>
+
+                ${isOpen ? `
+                  <div class="border-t border-[#EFE7E3] bg-[#FCF9F8] p-3.5 space-y-3">
+                    <div class="space-y-1.5">
+                      <p class="text-xs font-extrabold text-inkMuted">子類別統計</p>
+                      ${g.subBreakdown.length === 0 ? `<p class="text-xs text-inkMuted">本月尚無紀錄</p>` : g.subBreakdown.map(sc => `
+                        <div class="flex items-center justify-between bg-white px-3 py-2 rounded-xl border border-[#ECE2DE] text-sm">
+                          <span class="font-bold text-ink">${sc.name}</span>
+                          <div class="text-right tabular-nums">
+                            <span class="font-extrabold text-ink">已花 ${fmt(sc.spent)}</span>
+                          </div>
+                        </div>
+                      `).join('')}
+                    </div>
+
+                    <div class="space-y-1.5">
+                      <p class="text-xs font-extrabold text-inkMuted">逐筆消費明細（共 ${g.txs.length} 筆）</p>
+                      <div class="max-h-60 overflow-y-auto space-y-1.5 pr-1">
+                        ${g.txs.slice().reverse().map(t => `
+                          <div onclick="openEditTxModal('${t.id}')" class="flex items-center justify-between bg-white px-3 py-2 rounded-xl border border-[#ECE2DE] text-xs cursor-pointer">
+                            <div>
+                              <div class="font-bold text-ink">${t.date.slice(5)} · ${t.item || t.subcat}</div>
+                              <div class="text-inkMuted mt-0.5">${t.payer}｜${t.subcat}｜${getAccountName(t.accountId)}${t.tag && t.tag !== '日常' ? `｜#${t.tag}` : ''}</div>
+                            </div>
+                            <div class="text-right">
+                              <div class="text-sm font-extrabold text-ink tabular-nums">${fmt(t.amount)}</div>
+                              ${t.status !== 'paid' ? `<span class="inline-block px-1.5 py-0.5 rounded bg-warnBg text-warn font-bold">${t.status === 'unpaid' ? '未付' : '待確認'}</span>` : ''}
+                            </div>
+                          </div>
+                        `).join('')}
+                      </div>
+                    </div>
+                  </div>
+                ` : ''}
+              </div>
+            `;
+          }).join('')}
+        </section>
+
+        <!-- Lightweight MOZE-inspired Tag / Theme View -->
+        <section class="bg-white rounded-2xl p-4 border border-[#E7DDD9] shadow-sm space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-extrabold text-ink">情境標籤快速看（借鑑 MOZE 專案/標籤）</h2>
+            <span class="text-xs text-inkMuted">點標籤篩選消費</span>
+          </div>
+          <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+            <button onclick="selectedOverviewTag='all'; render()" class="px-3 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap border btn-press ${
+              selectedOverviewTag === 'all' ? 'bg-rosebrown text-white border-rosebrown' : 'bg-warmsoft text-ink border-[#E2D6D1]'
+            }">全部 (${fmt(m.totalConsumptionSpent)})</button>
+            ${m.tagStats.map(ts => `
+              <button onclick="selectedOverviewTag='${ts.tag}'; render()" class="px-3 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap border btn-press ${
+                selectedOverviewTag === ts.tag ? 'bg-rosebrown text-white border-rosebrown' : 'bg-warmsoft text-ink border-[#E2D6D1]'
+              }">#${ts.tag} (${fmt(ts.spent)})</button>
+            `).join('')}
+          </div>
+          ${selectedOverviewTag !== 'all' ? `
+            <div class="space-y-1.5 pt-1 max-h-44 overflow-y-auto">
+              ${filteredTagTxs.slice().reverse().map(t => `
+                <div onclick="openEditTxModal('${t.id}')" class="flex items-center justify-between px-3 py-2 rounded-xl bg-warmsoft/60 text-xs cursor-pointer">
+                  <div>
+                    <span class="font-extrabold text-ink">${t.date.slice(5)} · ${t.item || t.subcat}</span>
+                    <span class="text-inkMuted ml-1.5">${t.payer}｜${t.subcat}</span>
+                  </div>
+                  <span class="font-black text-ink tabular-nums">${fmt(t.amount)}</span>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+        </section>
+
+        <!-- Wallets & Key Accounts -->
+        <section class="bg-white rounded-2xl p-4 border border-[#E7DDD9] shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-extrabold text-ink">錢包最新餘額與重點帳戶</h2>
+            <button onclick="switchTab('reconcile')" class="text-xs font-extrabold text-rosebrown underline">去盤點 →</button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="rounded-2xl p-3 bg-rosebrownLight/45 border border-rosebrown/20">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold text-ink">我的錢包</span>
+                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-white text-rosebrownDark">含12/11～12</span>
+              </div>
+              <div class="text-2xl font-black text-ink tabular-nums mt-1">${fmt(walletMe.balance)}</div>
+            </div>
+            <div class="rounded-2xl p-3 bg-rosebrownLight/45 border border-rosebrown/20">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold text-ink">先生錢包</span>
+                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-white text-rosebrownDark">實點 ${walletHus.lastCheckedDate.slice(5)}</span>
+              </div>
+              <div class="text-2xl font-black text-ink tabular-nums mt-1">${fmt(walletHus.balance)}</div>
+            </div>
+          </div>
+
+          <div class="space-y-1.5 pt-1">
+            ${['bank_chb_dig', 'bank_ts_me', 'bank_ts_hus'].map(id => {
+              const acc = state.accounts.find(a => a.id === id);
+              return `
+                <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-warmsoft/60 text-xs">
+                  <div>
+                    <span class="font-extrabold text-ink">${acc.name}</span>
+                    <span class="ml-1.5 px-1.5 py-0.5 rounded bg-white text-inkMuted font-bold text-[10px]">推算帳面餘額</span>
+                  </div>
+                  <span class="text-sm font-black text-ink tabular-nums">${fmt(acc.balance)}</span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </section>
+
+        <!-- Pending Fixed, Receivables, Payables & Unpaid -->
+        <section class="bg-white rounded-2xl p-4 border border-[#E7DDD9] shadow-sm space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-extrabold text-ink">待扣款、待收回與借還追蹤</h2>
+            <span class="text-[11px] text-inkMuted">四筆已繳卡費 ${fmt(m.totalCardPaid)}</span>
+          </div>
+
+          ${m.pendingFixed.map(f => `
+            <div class="flex items-center justify-between px-3 py-2.5 rounded-xl bg-warnBg/70 border border-warn/20 text-xs">
+              <div>
+                <div class="font-extrabold text-ink">${f.name} <span class="ml-1 px-1.5 py-0.5 rounded bg-warn text-white text-[10px]">待扣款 ${f.dueDay}</span></div>
+                <div class="text-inkMuted mt-0.5">預定扣款：${f.account}</div>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-sm font-black text-ink tabular-nums">${fmt(f.actual)}</span>
+                <button onclick="markFixedPaid('${f.id}')" class="px-2.5 py-1.5 rounded-lg bg-ink text-white font-bold btn-press">標記已繳</button>
+              </div>
+            </div>
+          `).join('')}
+
+          ${openReceivables.map(r => `
+            <div class="flex items-center justify-between px-3 py-2.5 rounded-xl bg-safeBg/70 border border-safe/20 text-xs">
+              <div>
+                <div class="font-extrabold text-ink">${r.title} <span class="ml-1 px-1.5 py-0.5 rounded bg-safe text-white text-[10px]">待收回</span></div>
+                <div class="text-inkMuted mt-0.5">${r.note}</div>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-sm font-black text-safe tabular-nums">${fmt(r.remaining)}</span>
+                <button onclick="openSettleDebtModal('${r.id}')" class="px-2.5 py-1.5 rounded-lg bg-safe text-white font-bold btn-press">收回入帳</button>
+              </div>
+            </div>
+          `).join('')}
+
+          ${openPayables.filter(p => p.id !== 'fb4' && p.id !== 'fb5').map(p => `
+            <div class="flex items-center justify-between px-3 py-2.5 rounded-xl bg-rosebrownLight/40 border border-rosebrown/20 text-xs">
+              <div>
+                <div class="font-extrabold text-ink">${p.title} <span class="ml-1 px-1.5 py-0.5 rounded bg-rosebrown text-white text-[10px]">待還</span></div>
+                <div class="text-inkMuted mt-0.5">${p.note}</div>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-sm font-black text-ink tabular-nums">${fmt(p.remaining)}</span>
+                <button onclick="openSettleDebtModal('${p.id}')" class="px-2.5 py-1.5 rounded-lg bg-rosebrown text-white font-bold btn-press">登記還款</button>
+              </div>
+            </div>
+          `).join('')}
+
+          ${unpaidTxs.map(t => `
+            <div class="flex items-center justify-between px-3 py-2.5 rounded-xl bg-dangerBg/70 border border-danger/20 text-xs">
+              <div>
+                <div class="font-extrabold text-ink">${t.item || t.subcat} <span class="ml-1 px-1.5 py-0.5 rounded bg-danger text-white text-[10px]">${t.status === 'unpaid' ? '未付' : '待確認'}</span></div>
+                <div class="text-inkMuted mt-0.5">${t.date} · ${t.payer}</div>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-sm font-black text-danger tabular-nums">${fmt(t.amount)}</span>
+                <button onclick="openEditTxModal('${t.id}')" class="px-2.5 py-1.5 rounded-lg bg-danger text-white font-bold btn-press">補齊／付款</button>
+              </div>
+            </div>
+          `).join('')}
+        </section>
+      `;
+    }
+
+    /* ==================== 2. QUICK ENTRY ==================== */
+    function renderEntry() {
+      const val = evaluateExpr(entryState.expr);
+      const quickItems = QUICK_ITEMS_BY_SUBCAT[entryState.subcat] || [];
+      const commonAccounts = [
+        { id: 'wallet_me', label: '我現金' },
+        { id: 'wallet_hus', label: '先生現金' },
+        { id: 'bank_ts_me', label: '台新簽帳/活儲' },
+        { id: 'cc_ts_me', label: '台新信用卡' }
+      ];
+
+      const customDaily = state.customSubcatsByGroup?.daily || [];
+      const customBulk = state.customSubcatsByGroup?.bulk || [];
+      const customPersonal = state.customSubcatsByGroup?.personal || [];
+      const customIncome = state.customSubcatsByGroup?.income || [];
+
+      return `
+        <!-- Voice Input Bar -->
+        <div class="bg-white rounded-2xl p-3 border border-[#E7DDD9] shadow-xs space-y-2">
+          <button type="button" onclick="toggleVoiceInput()" class="w-full py-3 px-4 rounded-xl font-black text-sm flex items-center justify-center gap-2 transition-all btn-press ${
+            voiceState.isListening
+              ? 'bg-danger text-white mic-recording shadow-md'
+              : 'bg-rosebrownLight text-rosebrownDark border border-rosebrown/30'
+          }">
+            <span class="text-lg">${voiceState.isListening ? '⏹' : '🎤'}</span>
+            <span>${voiceState.isListening ? '正在聽你說… 點一下停止' : '語音說一筆（如：打麻將輸 500、午餐 130）'}</span>
+          </button>
+          ${voiceState.statusMsg ? `
+            <div class="text-xs font-bold px-2.5 py-1.5 rounded-lg bg-warmsoft text-ink leading-relaxed">
+              ${voiceState.statusMsg}
+            </div>
+          ` : ''}
+        </div>
+
+        <!-- Mode Selector -->
+        <div class="grid grid-cols-4 gap-1.5 bg-warmsoft p-1.5 rounded-2xl border border-[#E4D9D4]">
+          ${[
+            { id: 'expense', label: '支出' },
+            { id: 'income', label: '收入' },
+            { id: 'transfer', label: '移轉' },
+            { id: 'debt', label: '借還/代墊' }
+          ].map(m => `
+            <button onclick="setEntryMode('${m.id}')" class="py-2.5 rounded-xl text-sm font-extrabold transition-all btn-press ${entryState.mode === m.id ? 'bg-rosebrown text-white shadow' : 'text-inkMuted'}">
+              ${m.label}
+            </button>
+          `).join('')}
+        </div>
+
+        <!-- Amount Display -->
+        <div class="bg-white rounded-3xl p-4 border-2 border-rosebrown/40 shadow-sm">
+          <div class="flex items-center justify-between text-xs font-bold text-inkMuted">
+            <span>計算式：<span class="font-mono text-ink">${entryState.expr}</span></span>
+            <span class="px-2 py-0.5 rounded bg-rosebrownLight text-rosebrownDark">
+              ${entryState.mode === 'expense' ? '家庭消費支出' : entryState.mode === 'income' ? '家庭收入入帳' : entryState.mode === 'transfer' ? '內部資金移轉' : '往來借還／代墊'}
+            </span>
+          </div>
+          <div class="flex items-baseline justify-between mt-1">
+            <span class="text-lg font-extrabold text-inkMuted">NT$</span>
+            <span class="text-4xl font-black text-ink tabular-nums tracking-tight">${fmtPlain(val)}</span>
+          </div>
+        </div>
+
+        <!-- Calculator Pad -->
+        <div class="grid grid-cols-4 gap-2 select-none">
+          ${['7','8','9','BACK','4','5','6','+','1','2','3','-','C','0','00','='].map(k => {
+            const isOp = ['BACK','+','-','C','='].includes(k);
+            const label = k === 'BACK' ? '⌫ 退格' : k === 'C' ? '清除' : k === '=' ? '＝ 算好' : k;
+            return `
+              <button type="button" onclick="pressCalcKey('${k}')" class="calc-key py-3 rounded-2xl font-black text-xl tabular-nums border shadow-xs transition-transform ${
+                k === '=' ? 'bg-rosebrownLight text-rosebrownDark border-rosebrown/40 text-base' :
+                isOp ? 'bg-warmsoft text-ink border-[#DFD3CE] text-base' :
+                'bg-white text-ink border-[#E7DDD9]'
+              }">
+                ${label}
+              </button>
+            `;
+          }).join('')}
+        </div>
+
+        <!-- Payer -->
+        <div class="bg-white rounded-2xl p-3.5 border border-[#E7DDD9] space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-inkMuted">${entryState.mode === 'income' ? '收款人' : '付款／經手人'}</span>
+            <span class="text-xs font-black text-rosebrownDark">目前：${entryState.payer}</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            ${['我', '先生'].map(p => `
+              <button type="button" onclick="selectEntryPayer('${p}')" class="py-2.5 rounded-xl text-base font-black border-2 transition-all btn-press ${
+                entryState.payer === p ? 'bg-rosebrown text-white border-rosebrown shadow-sm' : 'bg-warmsoft/60 text-ink border-transparent'
+              }">
+                ${p === '我' ? '👩 我' : '👨 先生'}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+
+        ${entryState.mode === 'expense' ? `
+          <div class="bg-white rounded-2xl p-3.5 border border-[#E7DDD9] space-y-3">
+            <div>
+              <label class="block text-xs font-extrabold text-inkMuted mb-1">消費分類（每個大類都可自行輸入類別・自動記住上次帳戶）</label>
+              <select onchange="onSelectExpenseSubcat(this.value)" class="w-full h-12 px-3 rounded-xl bg-warmsoft text-sm font-extrabold text-ink border border-[#DFD3CE]">
+                <optgroup label="家庭日常（上限 $65,000）">
+                  <option value="餐飲" ${entryState.subcat==='餐飲'?'selected':''}>餐飲（早餐／午餐／晚餐／飲料）</option>
+                  <option value="育兒" ${entryState.subcat==='育兒'?'selected':''}>育兒</option>
+                  <option value="交通" ${entryState.subcat==='交通'?'selected':''}>交通</option>
+                  <option value="醫療" ${entryState.subcat==='醫療'?'selected':''}>醫療</option>
+                  <option value="日用雜貨" ${entryState.subcat==='日用雜貨'?'selected':''}>日用雜貨</option>
+                  <option value="帳單通訊" ${entryState.subcat==='帳單通訊'?'selected':''}>帳單通訊</option>
+                  ${customDaily.map(cs => `<option value="${cs}" ${entryState.subcat===cs?'selected':''}>★ ${cs}（自訂日常）</option>`).join('')}
+                  <option value="${CUSTOM_DAILY_OPT}" ${entryState.subcat===CUSTOM_DAILY_OPT?'selected':''}>＋ 自行輸入類別（歸家庭日常）</option>
+                </optgroup>
+                <optgroup label="集中採買（上限 $8,000）">
+                  <option value="網購服飾美妝" ${entryState.subcat==='網購服飾美妝'?'selected':''}>網購服飾美妝（蝦皮等）</option>
+                  <option value="節慶佈置" ${entryState.subcat==='節慶佈置'?'selected':''}>節慶佈置（淘寶聖誕等）</option>
+                  <option value="大宗採買" ${entryState.subcat==='大宗採買'?'selected':''}>大宗採買</option>
+                  ${customBulk.map(cs => `<option value="${cs}" ${entryState.subcat===cs?'selected':''}>★ ${cs}（自訂採買）</option>`).join('')}
+                  <option value="${CUSTOM_BULK_OPT}" ${entryState.subcat===CUSTOM_BULK_OPT?'selected':''}>＋ 自行輸入類別（歸集中採買）</option>
+                </optgroup>
+                <optgroup label="個人非固定支出（上限 $2,000）">
+                  <option value="麻將／娛樂" ${entryState.subcat==='麻將／娛樂'?'selected':''}>麻將／娛樂（打麻將輸等）</option>
+                  <option value="學習進修" ${entryState.subcat==='學習進修'?'selected':''}>學習進修（人類圖等）</option>
+                  <option value="紓壓美容" ${entryState.subcat==='紓壓美容'?'selected':''}>紓壓美容（按摩等）</option>
+                  <option value="社交聚會" ${entryState.subcat==='社交聚會'?'selected':''}>社交聚會</option>
+                  <option value="罰款雜支" ${entryState.subcat==='罰款雜支'?'selected':''}>罰款雜支</option>
+                  <option value="菸酒嗜好" ${entryState.subcat==='菸酒嗜好'?'selected':''}>菸酒嗜好</option>
+                  ${customPersonal.map(cs => `<option value="${cs}" ${entryState.subcat===cs?'selected':''}>★ ${cs}（自訂個人）</option>`).join('')}
+                  <option value="${CUSTOM_PERSONAL_OPT}" ${entryState.subcat===CUSTOM_PERSONAL_OPT?'selected':''}>＋ 自行輸入類別（歸個人非固定）</option>
+                </optgroup>
+              </select>
+            </div>
+
+            ${isCustomSubcatOption(entryState.subcat) ? `
+              <div class="bg-rosebrownLight/45 p-3 rounded-xl border border-rosebrown/30 space-y-1.5">
+                <label class="block text-xs font-extrabold text-rosebrownDark">
+                  請輸入你的自訂類別名稱（所屬預算：${
+                    entryState.subcat === CUSTOM_DAILY_OPT ? '家庭日常' :
+                    entryState.subcat === CUSTOM_BULK_OPT ? '集中採買' : '個人非固定支出'
+                  }）
+                </label>
+                <input type="text" value="${entryState.customSubcat}" oninput="entryState.customSubcat=this.value" placeholder="例如：打麻將、朋友聚賭、露營..." class="w-full h-11 px-3 rounded-xl bg-white text-sm font-extrabold text-ink border border-rosebrown/40" />
+              </div>
+            ` : ''}
+
+            ${quickItems.length > 0 ? `
+              <div>
+                <div class="text-xs font-extrabold text-inkMuted mb-1.5">一鍵快選項目</div>
+                <div class="flex flex-wrap gap-1.5">
+                  ${quickItems.map(qi => `
+                    <button type="button" onclick="entryState.item='${qi}'; ${qi === '打麻將輸' ? "entryState.tag='麻將';" : ''} render()" class="px-3 py-1.5 rounded-xl text-sm font-bold border btn-press ${
+                      entryState.item === qi ? 'bg-rosebrown text-white border-rosebrown' : 'bg-warmsoft text-ink border-[#E2D6D1]'
+                    }">${qi}</button>
+                  `).join('')}
+                </div>
+              </div>
+            ` : ''}
+
+            <!-- Lightweight Tag Chips (MOZE-inspired) -->
+            <div>
+              <div class="text-xs font-extrabold text-inkMuted mb-1.5">情境標籤（選填，方便總覽快速看）</div>
+              <div class="flex flex-wrap gap-1.5">
+                ${(state.quickTags || ['日常', '育兒', '麻將', '聚會', '聖誕']).map(tg => `
+                  <button type="button" onclick="entryState.tag='${tg}'; render()" class="px-2.5 py-1 rounded-lg text-xs font-extrabold border btn-press ${
+                    entryState.tag === tg ? 'bg-ink text-white border-ink' : 'bg-warmsoft/80 text-inkMuted border-[#E2D6D1]'
+                  }">#${tg}</button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-extrabold text-inkMuted mb-1">付款方式（常用優先）</label>
+              <div class="grid grid-cols-2 gap-1.5 mb-2">
+                ${commonAccounts.map(ca => `
+                  <button type="button" onclick="entryState.accountId='${ca.id}'; render()" class="py-2.5 px-2 rounded-xl text-xs font-extrabold border btn-press ${
+                    entryState.accountId === ca.id ? 'bg-ink text-white border-ink' : 'bg-warmsoft/70 text-ink border-[#E2D6D1]'
+                  }">${ca.label}</button>
+                `).join('')}
+              </div>
+              <select onchange="entryState.accountId=this.value; render()" class="w-full h-11 px-3 rounded-xl bg-warmsoft text-sm font-bold text-ink border border-[#DFD3CE]">
+                <optgroup label="現金與常用銀行">
+                  ${state.accounts.map(a => `<option value="${a.id}" ${entryState.accountId===a.id?'selected':''}>${a.name}（餘 ${fmt(a.balance)}）</option>`).join('')}
+                </optgroup>
+                <optgroup label="信用卡">
+                  ${state.creditCards.map(c => `<option value="${c.id}" ${entryState.accountId===c.id?'selected':''}>${c.name}</option>`).join('')}
+                </optgroup>
+              </select>
+            </div>
+
+            <div>
+              <div class="text-xs font-extrabold text-inkMuted mb-1.5">付款狀態（未付先計入預算，實際付款才扣錢包/帳戶）</div>
+              <div class="grid grid-cols-3 gap-1.5">
+                ${[
+                  { id: 'paid', label: '已付' },
+                  { id: 'unpaid', label: '未付（先計預算）' },
+                  { id: 'pending_confirm', label: '待確認（後補）' }
+                ].map(st => `
+                  <button type="button" onclick="entryState.status='${st.id}'; render()" class="py-2.5 px-1 rounded-xl text-xs font-extrabold border btn-press ${
+                    entryState.status === st.id ? 'bg-rosebrown text-white border-rosebrown' : 'bg-warmsoft text-ink border-[#E2D6D1]'
+                  }">${st.label}</button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        ` : ''}
+
+        ${entryState.mode === 'income' ? `
+          <div class="bg-white rounded-2xl p-3.5 border border-[#E7DDD9] space-y-3">
+            <div>
+              <label class="block text-xs font-extrabold text-inkMuted mb-1">收入類別</label>
+              <select onchange="entryState.subcat=this.value; if(this.value.includes('麻將')) entryState.tag='麻將'; render()" class="w-full h-12 px-3 rounded-xl bg-warmsoft text-base font-extrabold text-ink border border-[#DFD3CE]">
+                ${['正職薪資', '長輩支援', '托育補助', '打工／接案', '麻將／娛樂贏錢', '貼圖／副業', '發票／回饋', '押金／代墊收回'].map(sc => `
+                  <option value="${sc}" ${entryState.subcat===sc?'selected':''}>${sc}</option>
+                `).join('')}
+                ${customIncome.map(cs => `<option value="${cs}" ${entryState.subcat===cs?'selected':''}>★ ${cs}（自訂收入）</option>`).join('')}
+                <option value="${CUSTOM_INCOME_OPT}" ${entryState.subcat===CUSTOM_INCOME_OPT?'selected':''}>＋ 自行輸入收入類別</option>
+              </select>
+            </div>
+            ${entryState.subcat === CUSTOM_INCOME_OPT ? `
+              <div class="bg-rosebrownLight/45 p-3 rounded-xl border border-rosebrown/30 space-y-1.5">
+                <label class="block text-xs font-extrabold text-rosebrownDark">請輸入自訂收入類別</label>
+                <input type="text" value="${entryState.customSubcat}" oninput="entryState.customSubcat=this.value" placeholder="例如：打麻將贏、禮金..." class="w-full h-11 px-3 rounded-xl bg-white text-sm font-extrabold text-ink border border-rosebrown/40" />
+              </div>
+            ` : ''}
+            <div>
+              <label class="block text-xs font-extrabold text-inkMuted mb-1">入帳帳戶／錢包</label>
+              <select onchange="entryState.accountId=this.value; render()" class="w-full h-12 px-3 rounded-xl bg-warmsoft text-sm font-bold text-ink border border-[#DFD3CE]">
+                ${state.accounts.map(a => `<option value="${a.id}" ${entryState.accountId===a.id?'selected':''}>${a.name}</option>`).join('')}
+              </select>
+            </div>
+            <label class="flex items-center gap-2 text-xs font-bold text-ink bg-warnBg/70 p-2.5 rounded-xl">
+              <input type="checkbox" ${entryState.alreadyInBankPrevMonth?'checked':''} onchange="entryState.alreadyInBankPrevMonth=this.checked" class="w-4 h-4 accent-rosebrown" />
+              <span>上月已入銀行期初餘額、本月才列收入（避免重複加計餘額）</span>
+            </label>
+          </div>
+        ` : ''}
+
+        ${entryState.mode === 'transfer' ? `
+          <div class="bg-white rounded-2xl p-3.5 border border-[#E7DDD9] space-y-3">
+            <div class="text-xs font-extrabold text-inkMuted">常用資金移轉（只增減兩邊餘額，不計入消費預算）</div>
+            <div class="grid grid-cols-2 gap-1.5">
+              ${[
+                { label: '先生彰銀 → 我台新', from: 'bank_chb_dig', to: 'bank_ts_me' },
+                { label: '先生錢包 → 我錢包', from: 'wallet_hus', to: 'wallet_me' },
+                { label: '我台新 → 股票交割戶', from: 'bank_ts_me', to: 'bank_stock' },
+                { label: '先生現金 → 存錢筒', from: 'wallet_hus', to: 'piggy_hus' }
+              ].map(p => `
+                <button type="button" onclick="entryState.accountId='${p.from}'; entryState.toAccountId='${p.to}'; entryState.item='${p.label}'; render()" class="py-2 px-2 rounded-xl text-xs font-bold bg-warmsoft text-ink border border-[#E2D6D1] btn-press">
+                  ${p.label}
+                </button>
+              `).join('')}
+            </div>
+            <div class="grid grid-cols-1 gap-2">
+              <div>
+                <label class="block text-xs font-extrabold text-inkMuted mb-1">轉出帳戶（扣款）</label>
+                <select onchange="entryState.accountId=this.value; render()" class="w-full h-11 px-3 rounded-xl bg-warmsoft text-sm font-bold text-ink border border-[#DFD3CE]">
+                  ${state.accounts.map(a => `<option value="${a.id}" ${entryState.accountId===a.id?'selected':''}>${a.name}（餘 ${fmt(a.balance)}）</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-extrabold text-inkMuted mb-1">轉入帳戶／繳卡費（入帳）</label>
+                <select onchange="entryState.toAccountId=this.value; render()" class="w-full h-11 px-3 rounded-xl bg-warmsoft text-sm font-bold text-ink border border-[#DFD3CE]">
+                  <optgroup label="錢包／銀行／儲值">
+                    ${state.accounts.map(a => `<option value="${a.id}" ${entryState.toAccountId===a.id?'selected':''}>${a.name}</option>`).join('')}
+                  </optgroup>
+                  <optgroup label="繳信用卡費">
+                    ${state.creditCards.map(c => `<option value="${c.id}" ${entryState.toAccountId===c.id?'selected':''}>繳 ${c.name}</option>`).join('')}
+                  </optgroup>
+                </select>
+              </div>
+            </div>
+          </div>
+        ` : ''}
+
+        ${entryState.mode === 'debt' ? `
+          <div class="bg-white rounded-2xl p-3.5 border border-[#E7DDD9] space-y-3">
+            <label class="block text-xs font-extrabold text-inkMuted">借還／代墊類型</label>
+            <div class="grid grid-cols-2 gap-1.5">
+              ${[
+                { id: 'other_paid_for_me', label: '別人先幫我代墊（未付）' },
+                { id: 'borrowed_from_other', label: '別人借錢給我（入帳）' },
+                { id: 'repay_debt', label: '我還款／分期還別人' },
+                { id: 'i_paid_for_other', label: '我先幫別人代墊（待收）' }
+              ].map(dt => `
+                <button type="button" onclick="entryState.debtSubtype='${dt.id}'; render()" class="py-2.5 px-2 rounded-xl text-xs font-extrabold border btn-press ${
+                  entryState.debtSubtype === dt.id ? 'bg-rosebrown text-white border-rosebrown' : 'bg-warmsoft text-ink border-[#E2D6D1]'
+                }">${dt.label}</button>
+              `).join('')}
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-xs font-extrabold text-inkMuted mb-1">對象（誰）</label>
+                <input type="text" value="${entryState.counterparty}" oninput="entryState.counterparty=this.value" placeholder="如：老闆、李明、媽媽" class="w-full h-11 px-3 rounded-xl bg-warmsoft text-sm font-bold text-ink border border-[#DFD3CE]" />
+              </div>
+              <div>
+                <label class="block text-xs font-extrabold text-inkMuted mb-1">${entryState.debtSubtype === 'other_paid_for_me' ? '消費歸屬分類' : '入帳／扣款帳戶'}</label>
+                ${entryState.debtSubtype === 'other_paid_for_me' ? `
+                  <select onchange="entryState.subcat=this.value" class="w-full h-11 px-3 rounded-xl bg-warmsoft text-sm font-bold text-ink border border-[#DFD3CE]">
+                    ${Object.keys(SUBCAT_TO_GROUP).filter(k => !isCustomSubcatOption(k)).map(sc => `<option value="${sc}" ${entryState.subcat===sc?'selected':''}>${sc}</option>`).join('')}
+                  </select>
+                ` : `
+                  <select onchange="entryState.accountId=this.value" class="w-full h-11 px-3 rounded-xl bg-warmsoft text-sm font-bold text-ink border border-[#DFD3CE]">
+                    ${state.accounts.map(a => `<option value="${a.id}" ${entryState.accountId===a.id?'selected':''}>${a.name}</option>`).join('')}
+                  </select>
+                `}
+              </div>
+            </div>
+          </div>
+        ` : ''}
+
+        <!-- Date, Item & Note -->
+        <div class="bg-white rounded-2xl p-3.5 border border-[#E7DDD9] space-y-3">
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="entryState.date='${TODAY_STR}'; render()" class="px-3 py-2.5 rounded-xl text-xs font-extrabold border btn-press ${entryState.date===TODAY_STR?'bg-ink text-white border-ink':'bg-warmsoft text-ink border-[#E2D6D1]'}">今天 12/13</button>
+            <button type="button" onclick="entryState.date='${YESTERDAY_STR}'; render()" class="px-3 py-2.5 rounded-xl text-xs font-extrabold border btn-press ${entryState.date===YESTERDAY_STR?'bg-ink text-white border-ink':'bg-warmsoft text-ink border-[#E2D6D1]'}">昨天 12/12</button>
+            <input type="date" value="${entryState.date}" onchange="entryState.date=this.value; render()" class="flex-1 h-10 px-2.5 rounded-xl bg-warmsoft text-xs font-bold text-ink border border-[#DFD3CE]" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <input type="text" value="${entryState.item}" oninput="entryState.item=this.value" placeholder="項目名稱（選填）" class="h-11 px-3 rounded-xl bg-warmsoft text-sm font-bold text-ink border border-[#DFD3CE]" />
+            <input type="text" value="${entryState.note}" oninput="entryState.note=this.value" placeholder="備註（選填）" class="h-11 px-3 rounded-xl bg-warmsoft text-sm font-bold text-ink border border-[#DFD3CE]" />
+          </div>
+        </div>
+
+        <button type="button" onclick="saveQuickEntry()" class="w-full py-4 rounded-2xl bg-rosebrown text-white text-lg font-black shadow-lg shadow-rosebrown/25 btn-press">
+          儲存這筆紀錄（${fmt(val)}）
+        </button>
+      `;
+    }
+
+    function onSelectExpenseSubcat(val) {
+      entryState.subcat = val;
+      entryState.item = '';
+      if (!isCustomSubcatOption(val) && state.lastAccountBySubcat && state.lastAccountBySubcat[val]) {
+        entryState.accountId = state.lastAccountBySubcat[val];
+      }
+      if (val.includes('麻將')) entryState.tag = '麻將';
+      else if (val === '育兒') entryState.tag = '育兒';
+      else if (val === '節慶佈置') entryState.tag = '聖誕';
+      render();
+    }
+
+    function setEntryMode(mode) {
+      entryState.mode = mode;
+      if (mode === 'income' && !['正職薪資', '長輩支援', '托育補助', '打工／接案', '麻將／娛樂贏錢', '貼圖／副業', '發票／回饋', '押金／代墊收回', CUSTOM_INCOME_OPT, ...(state.customSubcatsByGroup?.income || [])].includes(entryState.subcat)) {
+        entryState.subcat = '正職薪資';
+      } else if (mode === 'expense' && !SUBCAT_TO_GROUP[entryState.subcat] && !(state.customSubcatsByGroup?.daily || []).includes(entryState.subcat) && !(state.customSubcatsByGroup?.bulk || []).includes(entryState.subcat) && !(state.customSubcatsByGroup?.personal || []).includes(entryState.subcat)) {
+        entryState.subcat = '餐飲';
+      }
+      render();
+    }
+
+    function selectEntryPayer(payer) {
+      entryState.payer = payer;
+      if (entryState.accountId === 'wallet_me' && payer === '先生') entryState.accountId = 'wallet_hus';
+      if (entryState.accountId === 'wallet_hus' && payer === '我') entryState.accountId = 'wallet_me';
+      render();
+    }
+
+    function pressCalcKey(key) {
+      let expr = String(entryState.expr || '0');
+      if (key === 'C') {
+        expr = '0';
+      } else if (key === 'BACK') {
+        expr = expr.length > 1 ? expr.slice(0, -1) : '0';
+      } else if (key === '=') {
+        expr = String(evaluateExpr(expr));
+      } else if (key === '+' || key === '-') {
+        if (/[+\-]$/.test(expr)) {
+          expr = expr.slice(0, -1) + key;
+        } else {
+          expr = expr + key;
+        }
+      } else {
+        if (expr === '0') {
+          expr = key === '00' ? '0' : key;
+        } else {
+          expr = expr + key;
+        }
+      }
+      entryState.expr = expr;
+      render();
+    }
+
+    function applyAccountDelta(accountId, delta) {
+      const acc = state.accounts.find(a => a.id === accountId);
+      if (acc) {
+        acc.balance = Math.round((acc.balance || 0) + delta);
+      }
+    }
+
+    function rememberCustomSubcat(rawOpt, resolvedName) {
+      if (!resolvedName || resolvedName === '自訂類別' || resolvedName === '自訂收入') return;
+      state.customSubcatsByGroup = state.customSubcatsByGroup || { daily: [], bulk: [], personal: [], income: [] };
+      let bucket = null;
+      if (rawOpt === CUSTOM_DAILY_OPT) bucket = 'daily';
+      else if (rawOpt === CUSTOM_BULK_OPT) bucket = 'bulk';
+      else if (rawOpt === CUSTOM_PERSONAL_OPT) bucket = 'personal';
+      else if (rawOpt === CUSTOM_INCOME_OPT) bucket = 'income';
+      if (bucket) {
+        if (!state.customSubcatsByGroup[bucket].includes(resolvedName)) {
+          state.customSubcatsByGroup[bucket].push(resolvedName);
+        }
+      }
+    }
+
+    function saveQuickEntry() {
+      const amount = evaluateExpr(entryState.expr);
+      if (amount <= 0 && entryState.status !== 'pending_confirm') {
+        alert('請先輸入大於 0 的金額（若金額待確認，可將狀態選為「待確認」）');
+        return;
+      }
+
+      const id = 'tx_' + Date.now();
+      const txMonth = entryState.date.slice(0, 7);
+      const activeTag = entryState.tag || '日常';
+
+      if (entryState.mode === 'expense') {
+        const group = resolveExpenseGroup(entryState.subcat);
+        const effectiveSubcat = resolveEffectiveSubcat(entryState.subcat, entryState.customSubcat);
+        rememberCustomSubcat(entryState.subcat, effectiveSubcat);
+        state.lastAccountBySubcat[effectiveSubcat] = entryState.accountId;
+
+        const tx = {
+          id,
+          type: 'expense',
+          date: entryState.date,
+          bankDate: entryState.date,
+          month: txMonth,
+          amount,
+          payer: entryState.payer,
+          accountId: entryState.status === 'unpaid' ? 'unpaid_payable' : entryState.accountId,
+          group,
+          subcat: effectiveSubcat,
+          tag: activeTag,
+          item: entryState.item || effectiveSubcat,
+          status: entryState.status,
+          afterLastReconcile: true,
+          note: entryState.note
+        };
+        state.transactions.push(tx);
+
+        if (entryState.status === 'paid') {
+          if (entryState.accountId.startsWith('cc_')) {
+            const cc = state.creditCards.find(c => c.id === entryState.accountId);
+            if (cc) cc.unbilled += amount;
+          } else {
+            applyAccountDelta(entryState.accountId, -amount);
+          }
+        }
+      } else if (entryState.mode === 'income') {
+        const effectiveSubcat = entryState.subcat === CUSTOM_INCOME_OPT
+          ? (String(entryState.customSubcat || '').trim() || '自訂收入')
+          : entryState.subcat;
+        rememberCustomSubcat(entryState.subcat, effectiveSubcat);
+
+        const tx = {
+          id,
+          type: 'income',
+          date: entryState.date,
+          bankDate: entryState.date,
+          month: txMonth,
+          amount,
+          payer: entryState.payer,
+          accountId: entryState.accountId,
+          group: 'income',
+          subcat: effectiveSubcat,
+          tag: activeTag,
+          item: entryState.item || effectiveSubcat,
+          status: 'paid',
+          afterLastReconcile: true,
+          note: entryState.note
+        };
+        state.transactions.push(tx);
+        if (!entryState.alreadyInBankPrevMonth) {
+          applyAccountDelta(entryState.accountId, amount);
+        }
+      } else if (entryState.mode === 'transfer') {
+        const isCardPay = entryState.toAccountId.startsWith('cc_');
+        const tx = {
+          id,
+          type: isCardPay ? 'card_payment' : 'transfer',
+          date: entryState.date,
+          bankDate: entryState.date,
+          month: txMonth,
+          amount,
+          payer: entryState.payer,
+          fromAccountId: entryState.accountId,
+          toAccountId: entryState.toAccountId,
+          group: isCardPay ? 'card_payment' : 'transfer',
+          subcat: isCardPay ? '繳卡費' : '資金移轉',
+          tag: activeTag,
+          item: entryState.item || `${getAccountName(entryState.accountId)} → ${getAccountName(entryState.toAccountId)}`,
+          status: 'paid',
+          afterLastReconcile: true,
+          note: entryState.note
+        };
+        state.transactions.push(tx);
+        applyAccountDelta(entryState.accountId, -amount);
+        if (isCardPay) {
+          const cc = state.creditCards.find(c => c.id === entryState.toAccountId);
+          if (cc) cc.prevPaid = true;
+        } else {
+          applyAccountDelta(entryState.toAccountId, amount);
+        }
+      } else if (entryState.mode === 'debt') {
+        const cp = entryState.counterparty || '往來對象';
+        const effectiveSubcat = resolveEffectiveSubcat(entryState.subcat, entryState.customSubcat);
+        if (entryState.debtSubtype === 'other_paid_for_me') {
+          const group = resolveExpenseGroup(entryState.subcat);
+          state.transactions.push({
+            id,
+            type: 'expense',
+            date: entryState.date,
+            bankDate: entryState.date,
+            month: txMonth,
+            amount,
+            payer: entryState.payer,
+            accountId: 'unpaid_payable',
+            group,
+            subcat: effectiveSubcat,
+            tag: activeTag,
+            item: entryState.item || `${cp}代墊（未付）`,
+            status: 'unpaid',
+            afterLastReconcile: true,
+            note: entryState.note
+          });
+          state.debtsAndReceivables.push({
+            id: 'dr_' + Date.now(),
+            kind: 'payable_installment',
+            title: `${cp}幫我代墊：${entryState.item || effectiveSubcat}`,
+            counterparty: cp,
+            amount,
+            remaining: amount,
+            status: 'open',
+            date: entryState.date,
+            note: entryState.note || '未付消費已計入預算，實際還款時才扣餘額'
+          });
+        } else if (entryState.debtSubtype === 'borrowed_from_other') {
+          state.transactions.push({
+            id,
+            type: 'transfer',
+            date: entryState.date,
+            bankDate: entryState.date,
+            month: txMonth,
+            amount,
+            payer: entryState.payer,
+            fromAccountId: 'external_refund',
+            toAccountId: entryState.accountId,
+            group: 'debt',
+            subcat: '借入周轉',
+            tag: activeTag,
+            item: `向${cp}借入款項`,
+            status: 'paid',
+            afterLastReconcile: true,
+            note: entryState.note
+          });
+          applyAccountDelta(entryState.accountId, amount);
+          state.debtsAndReceivables.push({
+            id: 'dr_' + Date.now(),
+            kind: 'payable_installment',
+            title: `向${cp}借款（待還）`,
+            counterparty: cp,
+            amount,
+            remaining: amount,
+            status: 'open',
+            date: entryState.date,
+            note: entryState.note || '私人借款應付'
+          });
+        } else if (entryState.debtSubtype === 'repay_debt') {
+          state.transactions.push({
+            id,
+            type: 'transfer',
+            date: entryState.date,
+            bankDate: entryState.date,
+            month: txMonth,
+            amount,
+            payer: entryState.payer,
+            fromAccountId: entryState.accountId,
+            toAccountId: 'external_refund',
+            group: 'debt',
+            subcat: '償還借款/代墊',
+            tag: activeTag,
+            item: `還款給${cp}`,
+            status: 'paid',
+            afterLastReconcile: true,
+            note: entryState.note
+          });
+          applyAccountDelta(entryState.accountId, -amount);
+          const targetDebt = state.debtsAndReceivables.find(d => d.kind === 'payable_installment' && d.status === 'open' && d.counterparty.includes(cp));
+          if (targetDebt) {
+            targetDebt.remaining = Math.max(0, targetDebt.remaining - amount);
+            if (targetDebt.remaining === 0) targetDebt.status = 'settled';
+          }
+        } else if (entryState.debtSubtype === 'i_paid_for_other') {
+          state.transactions.push({
+            id,
+            type: 'transfer',
+            date: entryState.date,
+            bankDate: entryState.date,
+            month: txMonth,
+            amount,
+            payer: entryState.payer,
+            fromAccountId: entryState.accountId,
+            toAccountId: 'external_refund',
+            group: 'debt',
+            subcat: '代墊待收',
+            tag: activeTag,
+            item: `代墊給${cp}：${entryState.item || ''}`,
+            status: 'paid',
+            afterLastReconcile: true,
+            note: entryState.note
+          });
+          applyAccountDelta(entryState.accountId, -amount);
+          state.debtsAndReceivables.push({
+            id: 'dr_' + Date.now(),
+            kind: 'receivable',
+            title: `代墊給${cp}：${entryState.item || '代墊款'}`,
+            counterparty: cp,
+            amount,
+            remaining: amount,
+            status: 'open',
+            date: entryState.date,
+            note: entryState.note || '待對方歸還'
+          });
+        }
+      }
+
+      lastCreatedTxId = id;
+      voiceState.statusMsg = '';
+      saveState();
+      showSaveFeedbackModal(id);
+    }
+
+    function showSaveFeedbackModal(txId) {
+      const tx = state.transactions.find(t => t.id === txId);
+      const m = getMonthMetrics(tx.month);
+      const grp = m.groupStats.find(g => g.id === tx.group);
+      const walletMe = state.accounts.find(a => a.id === 'wallet_me');
+      const walletHus = state.accounts.find(a => a.id === 'wallet_hus');
+
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center gap-2">
+            <span class="w-9 h-9 rounded-full bg-safeBg text-safe flex items-center justify-center text-xl font-black">✓</span>
+            <div>
+              <h3 class="text-lg font-black text-ink">已儲存紀錄！</h3>
+              <p class="text-xs text-inkMuted">${tx.date} · ${tx.payer} · ${tx.item}（${fmt(tx.amount)}）</p>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-4 border border-[#E7DDD9] space-y-2.5 text-sm">
+            <div class="flex justify-between">
+              <span class="text-inkMuted font-bold">本月家庭消費已花</span>
+              <span class="font-black text-ink tabular-nums">${fmt(m.totalConsumptionSpent)}</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-inkMuted font-bold">總預算（${fmt(state.totalConsumptionLimit)}）還剩</span>
+              <span class="font-black tabular-nums ${m.consumptionRemaining < 0 ? 'text-danger' : 'text-safe'}">
+                ${m.consumptionRemaining < 0 ? '超支 ' + fmt(Math.abs(m.consumptionRemaining)) : fmt(m.consumptionRemaining)}
+              </span>
+            </div>
+            ${grp ? `
+              <div class="flex justify-between pt-2 border-t border-[#EFE7E3]">
+                <span class="text-inkMuted font-bold">「${grp.name}」預算還剩</span>
+                <span class="font-black tabular-nums ${grp.diff < 0 ? 'text-danger' : 'text-safe'}">
+                  ${grp.diff < 0 ? '超支 ' + fmt(Math.abs(grp.diff)) : fmt(grp.diff)}
+                </span>
+              </div>
+            ` : ''}
+            <div class="flex justify-between pt-2 border-t border-[#EFE7E3] text-xs">
+              <span class="text-inkMuted font-bold">目前錢包餘額</span>
+              <span class="font-extrabold text-ink tabular-nums">我 ${fmt(walletMe.balance)} ｜ 先生 ${fmt(walletHus.balance)}</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <button onclick="undoLastTx('${txId}')" class="py-3.5 rounded-2xl bg-dangerBg text-danger font-black text-sm border border-danger/20 btn-press">
+              ↺ 復原這筆
+            </button>
+            <button onclick="entryState.expr='0'; entryState.item=''; entryState.note=''; closeModal(); render();" class="py-3.5 rounded-2xl bg-rosebrown text-white font-black text-sm shadow btn-press">
+              ＋ 再記一筆
+            </button>
+          </div>
+          <button onclick="closeModal(); switchTab('overview');" class="w-full py-2.5 rounded-xl bg-warmsoft text-ink font-bold text-xs">
+            回總覽查看
+          </button>
+        </div>
+      `);
+    }
+
+    function undoLastTx(txId) {
+      const idx = state.transactions.findIndex(t => t.id === txId);
+      if (idx === -1) return;
+      const tx = state.transactions[idx];
+
+      if (tx.type === 'expense' && tx.status === 'paid') {
+        if (tx.accountId.startsWith('cc_')) {
+          const cc = state.creditCards.find(c => c.id === tx.accountId);
+          if (cc) cc.unbilled = Math.max(0, cc.unbilled - tx.amount);
+        } else {
+          applyAccountDelta(tx.accountId, tx.amount);
+        }
+      } else if (tx.type === 'income') {
+        applyAccountDelta(tx.accountId, -tx.amount);
+      } else if (tx.type === 'transfer' || tx.type === 'card_payment') {
+        if (tx.fromAccountId) applyAccountDelta(tx.fromAccountId, tx.amount);
+        if (tx.toAccountId && !tx.toAccountId.startsWith('cc_')) applyAccountDelta(tx.toAccountId, -tx.amount);
+      }
+
+      state.transactions.splice(idx, 1);
+      saveState();
+      closeModal();
+      render();
+    }
+
+    /* ==================== 3. UNIVERSAL ACCOUNT RECONCILE ==================== */
+    function renderReconcile() {
+      const walletMe = state.accounts.find(a => a.id === 'wallet_me');
+      const walletHus = state.accounts.find(a => a.id === 'wallet_hus');
+      const filteredAccs = state.accounts.filter(a => reconcileState.filterGroup === 'all' || a.group === reconcileState.filterGroup);
+      const selectedAcc = state.accounts.find(a => a.id === reconcileState.selectedAccountId) || walletMe;
+      const actualVal = evaluateExpr(reconcileState.actualInput);
+      const diffVal = actualVal - selectedAcc.balance;
+
+      const relatedTxs = state.transactions.filter(t => {
+        if (selectedAcc.group === 'wallet') {
+          return (t.accountId === 'wallet_me' || t.accountId === 'wallet_hus' || t.fromAccountId === 'wallet_me' || t.toAccountId === 'wallet_me' || t.fromAccountId === 'wallet_hus' || t.toAccountId === 'wallet_hus');
+        }
+        return t.accountId === selectedAcc.id || t.fromAccountId === selectedAcc.id || t.toAccountId === selectedAcc.id;
+      }).slice().reverse();
+
+      return `
+        <section class="bg-white rounded-3xl p-4 border border-[#E7DDD9] shadow-sm space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-extrabold text-ink">雙人錢包最新盤點對照</h2>
+            <span class="text-xs font-black text-rosebrownDark tabular-nums">合計 ${fmt(walletMe.balance + walletHus.balance)}</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            ${[walletMe, walletHus].map(w => {
+              const isSel = selectedAcc.id === w.id;
+              return `
+                <button onclick="selectReconcileAccount('${w.id}')" class="text-left p-3.5 rounded-2xl border-2 transition-all btn-press ${
+                  isSel ? 'bg-rosebrownLight/60 border-rosebrown' : 'bg-warmsoft/60 border-transparent'
+                }">
+                  <div class="text-xs font-extrabold text-inkMuted">${w.name}</div>
+                  <div class="text-2xl font-black text-ink tabular-nums mt-0.5">${fmt(w.balance)}</div>
+                  <div class="text-[11px] text-inkMuted mt-1">已結案基準 ${w.lastCheckedDate.slice(5)}</div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </section>
+
+        <section class="bg-white rounded-3xl p-4 border border-[#E7DDD9] shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-extrabold text-ink">選擇要盤點核對的帳戶</h2>
+            <span class="text-xs text-inkMuted">共 ${state.accounts.length} 個帳戶</span>
+          </div>
+
+          <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
+            ${[
+              { id: 'all', label: '全部帳戶' },
+              { id: 'wallet', label: '現金錢包' },
+              { id: 'bank', label: '銀行/交割戶' },
+              { id: 'stored', label: '儲值/存錢筒' }
+            ].map(fg => `
+              <button onclick="reconcileState.filterGroup='${fg.id}'; render()" class="px-3 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap border btn-press ${
+                reconcileState.filterGroup === fg.id ? 'bg-ink text-white border-ink' : 'bg-warmsoft text-ink border-[#E2D6D1]'
+              }">${fg.label}</button>
+            `).join('')}
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 max-h-44 overflow-y-auto pr-1">
+            ${filteredAccs.map(acc => `
+              <button onclick="selectReconcileAccount('${acc.id}')" class="text-left p-2.5 rounded-xl border transition-all btn-press ${
+                selectedAcc.id === acc.id ? 'bg-rosebrown text-white border-rosebrown shadow-xs' : 'bg-warmsoft/70 text-ink border-[#E6DCD8]'
+              }">
+                <div class="text-xs font-extrabold truncate">${acc.name}</div>
+                <div class="text-sm font-black tabular-nums mt-0.5 ${selectedAcc.id === acc.id ? 'text-white' : 'text-ink'}">${fmt(acc.balance)}</div>
+              </button>
+            `).join('')}
+          </div>
+        </section>
+
+        <section class="bg-white rounded-3xl p-4 border-2 border-rosebrown/40 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="text-xs font-bold text-rosebrownDark">正在盤點帳戶</span>
+              <h3 class="text-lg font-black text-ink">${selectedAcc.name}</h3>
+            </div>
+            <span class="text-xs px-2.5 py-1 rounded-lg bg-warmsoft font-bold text-inkMuted">上次核對 ${selectedAcc.lastCheckedDate}</span>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="bg-warmsoft rounded-2xl p-2.5">
+              <div class="text-[11px] font-bold text-inkMuted">帳面應有</div>
+              <div class="text-base font-black text-ink tabular-nums mt-0.5">${fmt(selectedAcc.balance)}</div>
+            </div>
+            <div class="bg-rosebrownLight/60 rounded-2xl p-2.5 border border-rosebrown/30">
+              <div class="text-[11px] font-bold text-rosebrownDark">實際數到</div>
+              <div class="text-base font-black text-ink tabular-nums mt-0.5">${fmt(actualVal)}</div>
+            </div>
+            <div class="rounded-2xl p-2.5 ${diffVal === 0 ? 'bg-safeBg' : 'bg-dangerBg'}">
+              <div class="text-[11px] font-bold ${diffVal === 0 ? 'text-safe' : 'text-danger'}">盤點差額</div>
+              <div class="text-base font-black tabular-nums mt-0.5 ${diffVal === 0 ? 'text-safe' : 'text-danger'}">
+                ${diffVal > 0 ? '+' : ''}${fmt(diffVal)}
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-4 gap-1.5 select-none">
+            ${['7','8','9','BACK','4','5','6','+','1','2','3','-','C','0','00','SAME'].map(k => {
+              const label = k === 'BACK' ? '⌫' : k === 'C' ? '清除' : k === 'SAME' ? '同帳面' : k;
+              return `
+                <button type="button" onclick="pressReconcileKey('${k}', ${selectedAcc.balance})" class="calc-key py-2.5 rounded-xl font-black text-lg tabular-nums border ${
+                  k === 'SAME' ? 'bg-rosebrownLight text-rosebrownDark border-rosebrown/30 text-xs' :
+                  ['BACK','+','-','C'].includes(k) ? 'bg-warmsoft text-ink border-[#DFD3CE] text-sm' :
+                  'bg-white text-ink border-[#E7DDD9]'
+                }">${label}</button>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button onclick="switchTab('entry')" class="py-2.5 rounded-xl bg-warmsoft text-ink font-extrabold text-xs border border-[#DFD3CE] btn-press">＋ 補一筆遺漏</button>
+            <button onclick="openDepositRefundModal()" class="py-2.5 rounded-xl bg-warmsoft text-ink font-extrabold text-xs border border-[#DFD3CE] btn-press">↩ 記押金／退款入帳</button>
+            <button onclick="entryState.mode='transfer'; switchTab('entry');" class="py-2.5 rounded-xl bg-warmsoft text-ink font-extrabold text-xs border border-[#DFD3CE] btn-press">⇄ 記現金／帳戶移轉</button>
+            <button onclick="openSettleReconcileModal('${selectedAcc.id}', ${actualVal}, ${diffVal})" class="py-2.5 rounded-xl bg-rosebrown text-white font-black text-xs shadow btn-press">✓ 結案更新為新起點</button>
+          </div>
+        </section>
+
+        <section class="bg-white rounded-3xl p-4 border border-[#E7DDD9] shadow-sm space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-extrabold text-ink">相關交易明細（可直接改付款人）</h3>
+            <span class="text-xs text-inkMuted">保留歷史供查閱</span>
+          </div>
+          <div class="space-y-2 max-h-72 overflow-y-auto pr-1">
+            ${relatedTxs.slice(0, 20).map(t => `
+              <div class="flex items-center justify-between p-2.5 rounded-xl bg-warmsoft/60 border border-[#ECE2DE] text-xs">
+                <div>
+                  <div class="font-extrabold text-ink">${t.date.slice(5)} · ${t.item || t.subcat}</div>
+                  <div class="text-inkMuted mt-0.5">${t.payer}｜${t.type === 'transfer' ? `${getAccountName(t.fromAccountId)}→${getAccountName(t.toAccountId)}` : getAccountName(t.accountId)}</div>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="text-sm font-black text-ink tabular-nums">${fmt(t.amount)}</span>
+                  ${t.type === 'expense' ? `
+                    <button onclick="swapTxPayer('${t.id}')" class="px-2 py-1 rounded-lg bg-white border border-[#DFD3CE] font-extrabold text-[11px] text-rosebrownDark btn-press">
+                      換人
+                    </button>
+                  ` : ''}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </section>
+      `;
+    }
+
+    function selectReconcileAccount(accId) {
+      reconcileState.selectedAccountId = accId;
+      const acc = state.accounts.find(a => a.id === accId);
+      reconcileState.actualInput = String(acc ? acc.balance : 0);
+      render();
+    }
+
+    function pressReconcileKey(key, bookVal) {
+      let expr = String(reconcileState.actualInput || '0');
+      if (key === 'C') expr = '0';
+      else if (key === 'SAME') expr = String(bookVal);
+      else if (key === 'BACK') expr = expr.length > 1 ? expr.slice(0, -1) : '0';
+      else if (key === '+' || key === '-') expr = /[+\-]$/.test(expr) ? expr.slice(0, -1) + key : expr + key;
+      else expr = expr === '0' ? (key === '00' ? '0' : key) : expr + key;
+      reconcileState.actualInput = expr;
+      render();
+    }
+
+    function swapTxPayer(txId) {
+      const tx = state.transactions.find(t => t.id === txId);
+      if (!tx) return;
+      const oldPayer = tx.payer;
+      const newPayer = oldPayer === '我' ? '先生' : '我';
+      tx.payer = newPayer;
+
+      if (tx.status === 'paid') {
+        if (tx.accountId === 'wallet_me' && newPayer === '先生') {
+          applyAccountDelta('wallet_me', tx.amount);
+          applyAccountDelta('wallet_hus', -tx.amount);
+          tx.accountId = 'wallet_hus';
+        } else if (tx.accountId === 'wallet_hus' && newPayer === '我') {
+          applyAccountDelta('wallet_hus', tx.amount);
+          applyAccountDelta('wallet_me', -tx.amount);
+          tx.accountId = 'wallet_me';
+        }
+      }
+      saveState();
+      render();
+    }
+
+    function openSettleReconcileModal(accId, actualVal, diffVal) {
+      const acc = state.accounts.find(a => a.id === accId);
+      openModal(`
+        <div class="space-y-4">
+          <h3 class="text-lg font-black text-ink">結案「${acc.name}」盤點</h3>
+          <div class="bg-white rounded-2xl p-3.5 border border-[#E7DDD9] text-sm space-y-1.5">
+            <div class="flex justify-between"><span class="text-inkMuted">結案前帳面</span><span class="font-bold tabular-nums">${fmt(acc.balance)}</span></div>
+            <div class="flex justify-between"><span class="text-inkMuted">本次實點新起點</span><span class="font-black text-rosebrownDark tabular-nums">${fmt(actualVal)}</span></div>
+            <div class="flex justify-between"><span class="text-inkMuted">結案盤點差額</span><span class="font-black tabular-nums ${diffVal===0?'text-safe':'text-danger'}">${diffVal>0?'+':''}${fmt(diffVal)}</span></div>
+          </div>
+          <div>
+            <label class="block text-xs font-extrabold text-inkMuted mb-1">差額備註與理由（將保留於盤點歷史紀錄）</label>
+            <input id="rec-reason-input" type="text" value="${diffVal === 0 ? '實點相符結案' : '現金/帳戶盤點差額結案'}" class="w-full h-11 px-3 rounded-xl bg-white text-sm font-bold text-ink border border-[#DFD3CE]" />
+          </div>
+          <p class="text-xs text-inkMuted">結案後，下一次盤點將直接以 <strong>${fmt(actualVal)}</strong> 作為新起點接續，舊流水仍保留供報表查閱，不會重複扣款。</p>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button onclick="closeModal()" class="py-3 rounded-xl bg-warmsoft text-ink font-bold text-sm">取消</button>
+            <button onclick="confirmSettleReconcile('${accId}', ${actualVal}, ${diffVal})" class="py-3 rounded-xl bg-rosebrown text-white font-black text-sm">確認結案</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function confirmSettleReconcile(accId, actualVal, diffVal) {
+      const acc = state.accounts.find(a => a.id === accId);
+      const reason = document.getElementById('rec-reason-input').value || '盤點結案';
+      state.reconcileLogs.unshift({
+        id: 'rec_' + Date.now(),
+        date: TODAY_STR,
+        accountId: acc.id,
+        accountName: acc.name,
+        bookBefore: acc.balance,
+        actual: actualVal,
+        diff: diffVal,
+        note: reason
+      });
+      acc.balance = actualVal;
+      acc.lastCheckedDate = TODAY_STR;
+      saveState();
+      closeModal();
+      render();
+    }
+
+    function openDepositRefundModal() {
+      openModal(`
+        <div class="space-y-4">
+          <h3 class="text-lg font-black text-ink">登記押金退回／跨月退款</h3>
+          <p class="text-xs text-inkMuted">退款可指定退回我或先生的錢包、銀行、信用卡或電子錢包，不計入消費支出。</p>
+          <div class="space-y-3">
+            <div>
+              <label class="block text-xs font-extrabold text-inkMuted mb-1">退款金額</label>
+              <input id="ref-amount" type="number" value="500" class="w-full h-11 px-3 rounded-xl bg-white text-base font-black text-ink border border-[#DFD3CE]" />
+            </div>
+            <div>
+              <label class="block text-xs font-extrabold text-inkMuted mb-1">退進哪個錢包／帳戶</label>
+              <select id="ref-to-acc" class="w-full h-11 px-3 rounded-xl bg-white text-sm font-bold text-ink border border-[#DFD3CE]">
+                ${state.accounts.map(a => `<option value="${a.id}">${a.name}</option>`).join('')}
+                ${state.creditCards.map(c => `<option value="${c.id}">刷退回 ${c.name}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-extrabold text-inkMuted mb-1">對應原交易說明</label>
+              <input id="ref-note" type="text" placeholder="例如：退回 12/5 看診押金" class="w-full h-11 px-3 rounded-xl bg-white text-sm font-bold text-ink border border-[#DFD3CE]" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button onclick="closeModal()" class="py-3 rounded-xl bg-warmsoft text-ink font-bold text-sm">取消</button>
+            <button onclick="submitDepositRefund()" class="py-3 rounded-xl bg-rosebrown text-white font-black text-sm">確認退款入帳</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function submitDepositRefund() {
+      const amt = Math.round(Number(document.getElementById('ref-amount').value) || 0);
+      const toAcc = document.getElementById('ref-to-acc').value;
+      const note = document.getElementById('ref-note').value || '押金／退款入帳';
+      if (amt <= 0) return;
+
+      state.transactions.push({
+        id: 'ref_' + Date.now(),
+        type: 'transfer',
+        date: TODAY_STR,
+        bankDate: TODAY_STR,
+        month: TODAY_STR.slice(0, 7),
+        amount: amt,
+        payer: '我',
+        fromAccountId: 'external_refund',
+        toAccountId: toAcc,
+        group: 'refund',
+        subcat: '押金／退款',
+        tag: '日常',
+        item: note,
+        status: 'paid',
+        afterLastReconcile: true,
+        note: '跨月/押金退款不計入消費'
+      });
+
+      if (toAcc.startsWith('cc_')) {
+        const cc = state.creditCards.find(c => c.id === toAcc);
+        if (cc) cc.unbilled = Math.max(0, cc.unbilled - amt);
+      } else {
+        applyAccountDelta(toAcc, amt);
+      }
+
+      saveState();
+      closeModal();
+      render();
+    }
+
+    /* ==================== 4. MORE ==================== */
+    let moreSubView = 'menu';
+
+    function renderMore() {
+      if (moreSubView !== 'menu') {
+        return `
+          <button onclick="moreSubView='menu'; render()" class="inline-flex items-center gap-1 text-sm font-extrabold text-rosebrownDark bg-rosebrownLight/60 px-3 py-2 rounded-xl btn-press">
+            ← 返回更多選單
+          </button>
+          ${moreSubView === 'ledger' ? renderFullLedger() : ''}
+          ${moreSubView === 'accounts' ? renderAllAccountsView() : ''}
+          ${moreSubView === 'cards' ? renderCreditCardsView() : ''}
+          ${moreSubView === 'loan' ? renderLoanAndFixedView() : ''}
+          ${moreSubView === 'debts' ? renderDebtsView() : ''}
+          ${moreSubView === 'backup' ? renderBackupView() : ''}
+        `;
+      }
+
+      return `
+        <div class="grid grid-cols-2 gap-3">
+          ${[
+            { id: 'ledger', icon: '📜', title: '完整流水帳', desc: '依日期/人/帳戶/標籤篩選' },
+            { id: 'accounts', icon: '🏦', title: '全部帳戶總覽', desc: `共 ${state.accounts.length} 個錢包/銀行/儲值` },
+            { id: 'cards', icon: '💳', title: '信用卡與分期', desc: '未出帳、已繳、結帳與繳款日' },
+            { id: 'loan', icon: '📈', title: '信貸專款與固定還款', desc: '50萬規劃、20萬股市、學費房貸' },
+            { id: 'debts', icon: '🤝', title: '代墊、押金與借還', desc: '公司代墊、借入款項、分期追蹤' },
+            { id: 'backup', icon: '💾', title: '匯出 CSV 與 JSON 備份', desc: '預覽匯入、辨識重複、重置基準' }
+          ].map(card => `
+            <button onclick="moreSubView='${card.id}'; render()" class="text-left bg-white p-4 rounded-2xl border border-[#E7DDD9] shadow-sm space-y-1.5 btn-press">
+              <div class="text-2xl">${card.icon}</div>
+              <div class="text-base font-black text-ink">${card.title}</div>
+              <div class="text-xs text-inkMuted leading-snug">${card.desc}</div>
+            </button>
+          `).join('')}
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 border border-[#E7DDD9] space-y-2">
+          <div class="text-xs font-extrabold text-inkMuted">最近盤點結案紀錄</div>
+          ${state.reconcileLogs.map(log => `
+            <div class="text-xs bg-warmsoft/70 p-2.5 rounded-xl flex justify-between items-center">
+              <div>
+                <div class="font-extrabold text-ink">${log.date} · ${log.accountName}</div>
+                <div class="text-inkMuted mt-0.5">${log.note}</div>
+              </div>
+              <div class="text-right tabular-nums">
+                <div class="font-black text-ink">實點 ${fmt(log.actual)}</div>
+                <div class="font-bold ${log.diff===0?'text-safe':'text-danger'}">差額 ${log.diff>0?'+':''}${fmt(log.diff)}</div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function renderFullLedger() {
+      const filtered = state.transactions.filter(t => {
+        if (ledgerFilter.month !== 'all' && t.month !== ledgerFilter.month) return false;
+        if (ledgerFilter.payer !== 'all' && t.payer !== ledgerFilter.payer) return false;
+        if (ledgerFilter.accountId !== 'all' && t.accountId !== ledgerFilter.accountId && t.fromAccountId !== ledgerFilter.accountId && t.toAccountId !== ledgerFilter.accountId) return false;
+        if (ledgerFilter.group !== 'all' && t.group !== ledgerFilter.group) return false;
+        if (ledgerFilter.tag !== 'all' && (t.tag || '日常') !== ledgerFilter.tag) return false;
+        if (ledgerFilter.status !== 'all' && t.status !== ledgerFilter.status) return false;
+        if (ledgerFilter.keyword && !(t.item + t.subcat + (t.tag || '') + t.note).includes(ledgerFilter.keyword)) return false;
+        return true;
+      });
+
+      const byDate = {};
+      filtered.forEach(t => {
+        if (!byDate[t.date]) byDate[t.date] = [];
+        byDate[t.date].push(t);
+      });
+      const dates = Object.keys(byDate).sort().reverse();
+
+      return `
+        <div class="bg-white rounded-2xl p-3.5 border border-[#E7DDD9] space-y-2.5">
+          <h2 class="text-base font-black text-ink">完整流水帳查詢（共 ${filtered.length} 筆）</h2>
+          <div class="grid grid-cols-3 gap-2">
+            <select onchange="ledgerFilter.payer=this.value; render()" class="h-10 px-2 rounded-xl bg-warmsoft text-xs font-bold text-ink">
+              <option value="all" ${ledgerFilter.payer==='all'?'selected':''}>全部付款人</option>
+              <option value="我" ${ledgerFilter.payer==='我'?'selected':''}>我</option>
+              <option value="先生" ${ledgerFilter.payer==='先生'?'selected':''}>先生</option>
+              <option value="共用" ${ledgerFilter.payer==='共用'?'selected':''}>共用</option>
+            </select>
+            <select onchange="ledgerFilter.group=this.value; render()" class="h-10 px-2 rounded-xl bg-warmsoft text-xs font-bold text-ink">
+              <option value="all" ${ledgerFilter.group==='all'?'selected':''}>全部分類</option>
+              <option value="daily" ${ledgerFilter.group==='daily'?'selected':''}>家庭日常</option>
+              <option value="bulk" ${ledgerFilter.group==='bulk'?'selected':''}>集中採買</option>
+              <option value="personal" ${ledgerFilter.group==='personal'?'selected':''}>個人非固定</option>
+              <option value="fixed" ${ledgerFilter.group==='fixed'?'selected':''}>固定支出</option>
+              <option value="income" ${ledgerFilter.group==='income'?'selected':''}>收入</option>
+              <option value="transfer" ${ledgerFilter.group==='transfer'?'selected':''}>資金移轉</option>
+              <option value="debt" ${ledgerFilter.group==='debt'?'selected':''}>借還周轉</option>
+              <option value="card_payment" ${ledgerFilter.group==='card_payment'?'selected':''}>繳卡費</option>
+            </select>
+            <select onchange="ledgerFilter.tag=this.value; render()" class="h-10 px-2 rounded-xl bg-warmsoft text-xs font-bold text-ink">
+              <option value="all">全部標籤</option>
+              ${(state.quickTags || ['日常', '育兒', '麻將', '聚會', '聖誕']).map(tg => `<option value="${tg}" ${ledgerFilter.tag===tg?'selected':''}>#${tg}</option>`).join('')}
+            </select>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <select onchange="ledgerFilter.accountId=this.value; render()" class="h-10 px-2.5 rounded-xl bg-warmsoft text-xs font-bold text-ink">
+              <option value="all">全部帳戶／卡片</option>
+              ${state.accounts.map(a => `<option value="${a.id}" ${ledgerFilter.accountId===a.id?'selected':''}>${a.name}</option>`).join('')}
+              ${state.creditCards.map(c => `<option value="${c.id}" ${ledgerFilter.accountId===c.id?'selected':''}>${c.name}</option>`).join('')}
+            </select>
+            <input type="text" value="${ledgerFilter.keyword}" oninput="ledgerFilter.keyword=this.value; render()" placeholder="搜尋項目或備註..." class="h-10 px-2.5 rounded-xl bg-warmsoft text-xs font-bold text-ink" />
+          </div>
+        </div>
+
+        <div class="space-y-3">
+          ${dates.map(d => {
+            const list = byDate[d];
+            const dailyConsumption = list.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
+            return `
+              <div class="bg-white rounded-2xl border border-[#E7DDD9] overflow-hidden">
+                <div class="bg-warmsoft/80 px-3.5 py-2 flex items-center justify-between text-xs font-extrabold">
+                  <span class="text-ink">${d}</span>
+                  <span class="text-rosebrownDark tabular-nums">當日家庭消費小計 ${fmt(dailyConsumption)}</span>
+                </div>
+                <div class="divide-y divide-[#F0E8E4]">
+                  ${list.map(t => `
+                    <div onclick="openEditTxModal('${t.id}')" class="p-3 flex items-center justify-between text-xs cursor-pointer hover:bg-warmbg">
+                      <div class="space-y-0.5">
+                        <div class="font-extrabold text-ink text-sm">${t.item || t.subcat}</div>
+                        <div class="text-inkMuted">${t.payer}｜${t.subcat}｜${t.type === 'transfer' || t.type === 'card_payment' ? `${getAccountName(t.fromAccountId)} → ${getAccountName(t.toAccountId)}` : getAccountName(t.accountId)}</div>
+                        <div class="text-[11px] text-inkMuted">帳務日 ${t.bankDate} · 歸屬 ${t.month}${t.tag ? ' · #' + t.tag : ''}${t.note ? ' · ' + t.note : ''}</div>
+                      </div>
+                      <div class="text-right">
+                        <div class="text-sm font-black tabular-nums ${t.type === 'income' ? 'text-safe' : t.type === 'transfer' || t.type === 'card_payment' ? 'text-inkMuted' : 'text-ink'}">
+                          ${t.type === 'income' ? '+' : ''}${fmt(t.amount)}
+                        </div>
+                        ${t.status !== 'paid' ? `<span class="inline-block px-1.5 py-0.5 rounded bg-dangerBg text-danger font-bold mt-0.5">${t.status === 'unpaid' ? '未付' : '待確認'}</span>` : ''}
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function renderAllAccountsView() {
+      const totalLiquid = state.accounts.reduce((s, a) => s + (a.balance || 0), 0);
+      return `
+        <div class="bg-white rounded-2xl p-4 border border-[#E7DDD9] space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-black text-ink">全部資金帳戶（分群檢視）</h2>
+            <span class="text-sm font-black text-rosebrownDark tabular-nums">合計 ${fmt(totalLiquid)}</span>
+          </div>
+          <p class="text-xs text-inkMuted">12/1 期初總資金 $387,427（含已補正先生台新 11/30 利息 $10）。</p>
+
+          ${[
+            { group: 'wallet', title: '現金錢包（最新實點結案）' },
+            { group: 'bank', title: '銀行活存與交割戶（推算帳面餘額）' },
+            { group: 'stored', title: '電子錢包、儲值卡與存錢筒' }
+          ].map(sec => `
+            <div class="space-y-1.5 pt-2">
+              <div class="text-xs font-extrabold text-inkMuted">${sec.title}</div>
+              ${state.accounts.filter(a => a.group === sec.group).map(a => `
+                <div class="p-3 rounded-xl bg-warmsoft/60 border border-[#ECE2DE] flex items-center justify-between">
+                  <div>
+                    <div class="text-sm font-extrabold text-ink">${a.name} <span class="text-[11px] font-bold text-inkMuted">(${a.owner})</span></div>
+                    <div class="text-[11px] text-inkMuted mt-0.5">${a.note}</div>
+                  </div>
+                  <div class="text-right tabular-nums">
+                    <div class="text-base font-black text-ink">${fmt(a.balance)}</div>
+                    <div class="text-[10px] text-inkMuted">期初 ${fmt(a.opening)}</div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function renderCreditCardsView() {
+      return `
+        <div class="bg-white rounded-2xl p-4 border border-[#E7DDD9] space-y-3">
+          <h2 class="text-base font-black text-ink">信用卡帳單、繳款與分期追蹤</h2>
+          <p class="text-xs text-inkMuted">消費按購買日計入預算；繳卡費僅扣銀行存款，原消費不重複計算。12 月四筆已繳卡費合計 <strong>$67,082</strong>。</p>
+
+          <div class="space-y-2.5">
+            ${state.creditCards.map(cc => `
+              <div class="p-3.5 rounded-2xl bg-warmsoft/60 border border-[#E6DCD8] space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-sm font-black text-ink">${cc.name}</span>
+                  <span class="text-xs font-extrabold px-2 py-0.5 rounded-full ${cc.prevPaid ? 'bg-safeBg text-safe' : 'bg-dangerBg text-danger'}">
+                    ${cc.prevPaid ? `前期已繳 (${cc.paidDate.slice(5)})` : '前期未繳'}
+                  </span>
+                </div>
+                <div class="grid grid-cols-3 gap-2 text-center bg-white p-2.5 rounded-xl text-xs">
+                  <div>
+                    <div class="text-inkMuted">已出帳繳清</div>
+                    <div class="font-black text-ink tabular-nums mt-0.5">${fmt(cc.prevStatement)}</div>
+                  </div>
+                  <div>
+                    <div class="text-inkMuted">本期未出帳</div>
+                    <div class="font-black text-rosebrownDark tabular-nums mt-0.5">${fmt(cc.unbilled)}</div>
+                  </div>
+                  <div>
+                    <div class="text-inkMuted">結帳／繳款日</div>
+                    <div class="font-bold text-ink mt-0.5">每月 ${cc.closingDay}／${cc.dueDay} 號</div>
+                  </div>
+                </div>
+                <div class="text-xs text-inkMuted leading-relaxed">${cc.installmentNote}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderLoanAndFixedView() {
+      const l = state.creditLoan;
+      const remainingFrom500k = l.totalTarget - l.stockInvested;
+      return `
+        <div class="bg-white rounded-2xl p-4 border border-[#E7DDD9] space-y-3">
+          <h2 class="text-base font-black text-ink">信貸專款與 50 萬投資規劃對照</h2>
+          <div class="grid grid-cols-2 gap-2.5 text-xs">
+            <div class="p-3 rounded-xl bg-warmsoft">
+              <div class="text-inkMuted font-bold">50 萬信貸扣 20 萬入股市</div>
+              <div class="text-xl font-black text-ink tabular-nums mt-0.5">${fmt(remainingFrom500k)}</div>
+              <div class="text-[11px] text-inkMuted mt-0.5">總目標 ${fmt(l.totalTarget)} − 股市 ${fmt(l.stockInvested)}</div>
+            </div>
+            <div class="p-3 rounded-xl bg-rosebrownLight/50">
+              <div class="text-rosebrownDark font-bold">12 月信貸規劃期初餘額</div>
+              <div class="text-xl font-black text-ink tabular-nums mt-0.5">${fmt(l.openingPlanBalance)}</div>
+              <div class="text-[11px] text-inkMuted mt-0.5">照原預算月底預估剩 ${fmt(l.estimatedMonthEnd)}</div>
+            </div>
+          </div>
+          <div class="text-xs bg-[#FCF8F6] p-3 rounded-xl border border-[#ECE2DE] space-y-1">
+            <div>• 每月動用信貸上限：<strong>${fmt(l.monthlyCap)}</strong>（含信貸月繳 $9,322，12 月原預計缺口 $24,550）</div>
+            <div>• 彰銀數位帳面餘額（<strong>$285,180</strong>）與信貸規劃餘額分開列示，互不混淆。</div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 border border-[#E7DDD9] space-y-2.5">
+          <h3 class="text-base font-black text-ink">12 月固定支出與還款追蹤</h3>
+          ${state.fixedBudgetItems.map(f => `
+            <div class="p-3 rounded-xl bg-warmsoft/60 border border-[#ECE2DE] flex items-center justify-between text-xs">
+              <div>
+                <div class="font-extrabold text-ink text-sm">${f.name}</div>
+                <div class="text-inkMuted mt-0.5">原預算 ${fmt(f.budget)} · 扣款戶：${f.account}</div>
+              </div>
+              <div class="text-right">
+                <div class="text-sm font-black text-ink tabular-nums">${fmt(f.actual)}</div>
+                <span class="inline-block px-2 py-0.5 rounded font-bold mt-0.5 ${f.status === 'paid' ? 'bg-safeBg text-safe' : 'bg-warnBg text-warn'}">
+                  ${f.status === 'paid' ? '已實繳' : '待確認／待扣'}
+                </span>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function renderDebtsView() {
+      return `
+        <div class="bg-white rounded-2xl p-4 border border-[#E7DDD9] space-y-3">
+          <h2 class="text-base font-black text-ink">代墊、押金收回與私人借款分期</h2>
+          <div class="space-y-2.5">
+            ${state.debtsAndReceivables.map(d => `
+              <div class="p-3.5 rounded-2xl border ${d.status === 'settled' ? 'bg-warmsoft/40 border-[#ECE2DE]' : 'bg-white border-rosebrown/30'} space-y-1.5 text-xs">
+                <div class="flex items-center justify-between">
+                  <span class="font-black text-sm text-ink">${d.title}</span>
+                  <span class="px-2 py-0.5 rounded-full font-extrabold ${
+                    d.status === 'settled' ? 'bg-warmsoft text-inkMuted' :
+                    d.kind === 'receivable' ? 'bg-safeBg text-safe' : 'bg-dangerBg text-danger'
+                  }">
+                    ${d.status === 'settled' ? '已結案' : d.kind === 'receivable' ? '待收回' : '未付／待還'}
+                  </span>
+                </div>
+                <div class="text-inkMuted">${d.note}</div>
+                <div class="flex items-center justify-between pt-1">
+                  <span class="font-bold text-ink tabular-nums">原金額 ${fmt(d.amount)}｜剩餘 ${fmt(d.remaining)}</span>
+                  ${d.status === 'open' ? `
+                    <button onclick="openSettleDebtModal('${d.id}')" class="px-3 py-1.5 rounded-xl bg-rosebrown text-white font-extrabold btn-press">
+                      ${d.kind === 'receivable' ? '登記收回' : '登記還款'}
+                    </button>
+                  ` : ''}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderBackupView() {
+      return `
+        <div class="bg-white rounded-2xl p-4 border border-[#E7DDD9] space-y-3">
+          <h2 class="text-base font-black text-ink">資料備份、CSV 匯出與重複辨識還原</h2>
+          <p class="text-xs text-inkMuted leading-relaxed">
+            所有資料皆保存在你手機瀏覽器本機空間（重新整理不會消失）。建議定期匯出 JSON 備份；匯入前會自動預覽筆數並辨識重複交易。
+          </p>
+
+          <div class="grid grid-cols-1 gap-2.5">
+            <button onclick="exportJsonBackup()" class="py-3.5 px-4 rounded-2xl bg-rosebrown text-white font-black text-sm text-left flex items-center justify-between btn-press">
+              <span>⬇ 匯出完整 JSON 備份檔</span>
+              <span class="text-xs opacity-90">含帳戶/盤點/流水</span>
+            </button>
+
+            <button onclick="exportCsvFile()" class="py-3.5 px-4 rounded-2xl bg-warmsoft text-ink font-black text-sm text-left flex items-center justify-between border border-[#DFD3CE] btn-press">
+              <span>📊 匯出本月流水帳 CSV（Excel/Numbers）</span>
+              <span class="text-xs text-inkMuted">UTF-8 BOM</span>
+            </button>
+
+            <button onclick="document.getElementById('json-file-input').click()" class="py-3.5 px-4 rounded-2xl bg-warmsoft text-ink font-black text-sm text-left flex items-center justify-between border border-[#DFD3CE] btn-press">
+              <span>⬆ 匯入 JSON 備份（先預覽與重複檢測）</span>
+              <span class="text-xs text-inkMuted">支援合併/覆蓋</span>
+            </button>
+
+            <button onclick="resetToDemoData()" class="py-3 px-4 rounded-2xl bg-dangerBg text-danger font-extrabold text-xs text-left border border-danger/20 btn-press mt-2">
+              ↺ 重置回 2026/12（含 12/12）基準資料
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    /* ==================== MODALS & HELPERS ==================== */
+    function openModal(html) {
+      const root = document.getElementById('modal-root');
+      const box = document.getElementById('modal-box');
+      box.innerHTML = html;
+      root.classList.remove('hidden');
+      root.classList.add('flex');
+    }
+
+    function closeModal() {
+      const root = document.getElementById('modal-root');
+      root.classList.add('hidden');
+      root.classList.remove('flex');
+    }
+
+    function openQuickFixLast() {
+      const last = state.transactions[state.transactions.length - 1];
+      if (!last) return;
+      openEditTxModal(last.id);
+    }
+
+    function openEditTxModal(txId) {
+      const tx = state.transactions.find(t => t.id === txId);
+      if (!tx) return;
+      openModal(`
+        <div class="space-y-3.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-black text-ink">修改／確認這筆紀錄</h3>
+            <button onclick="closeModal()" class="text-sm font-bold text-inkMuted px-2 py-1">✕</button>
+          </div>
+
+          <div class="space-y-2.5 text-xs">
+            <div>
+              <label class="block font-extrabold text-inkMuted mb-1">日期</label>
+              <input id="edit-date" type="date" value="${tx.date}" class="w-full h-10 px-3 rounded-xl bg-white font-bold text-ink border border-[#DFD3CE]" />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block font-extrabold text-inkMuted mb-1">金額</label>
+                <input id="edit-amount" type="number" value="${tx.amount}" class="w-full h-10 px-3 rounded-xl bg-white font-black text-ink border border-[#DFD3CE]" />
+              </div>
+              <div>
+                <label class="block font-extrabold text-inkMuted mb-1">付款／經手人</label>
+                <select id="edit-payer" class="w-full h-10 px-3 rounded-xl bg-white font-bold text-ink border border-[#DFD3CE]">
+                  <option value="我" ${tx.payer==='我'?'selected':''}>我</option>
+                  <option value="先生" ${tx.payer==='先生'?'selected':''}>先生</option>
+                  <option value="共用" ${tx.payer==='共用'?'selected':''}>共用</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block font-extrabold text-inkMuted mb-1">類別名稱</label>
+                <input id="edit-subcat" type="text" value="${tx.subcat || ''}" class="w-full h-10 px-3 rounded-xl bg-white font-bold text-ink border border-[#DFD3CE]" />
+              </div>
+              <div>
+                <label class="block font-extrabold text-inkMuted mb-1">情境標籤</label>
+                <input id="edit-tag" type="text" value="${tx.tag || '日常'}" class="w-full h-10 px-3 rounded-xl bg-white font-bold text-ink border border-[#DFD3CE]" />
+              </div>
+            </div>
+            <div>
+              <label class="block font-extrabold text-inkMuted mb-1">項目名稱</label>
+              <input id="edit-item" type="text" value="${tx.item || ''}" class="w-full h-10 px-3 rounded-xl bg-white font-bold text-ink border border-[#DFD3CE]" />
+            </div>
+            <div>
+              <label class="block font-extrabold text-inkMuted mb-1">狀態</label>
+              <select id="edit-status" class="w-full h-10 px-3 rounded-xl bg-white font-bold text-ink border border-[#DFD3CE]">
+                <option value="paid" ${tx.status==='paid'?'selected':''}>已付</option>
+                <option value="unpaid" ${tx.status==='unpaid'?'selected':''}>未付（先計預算，未扣錢包）</option>
+                <option value="pending_confirm" ${tx.status==='pending_confirm'?'selected':''}>待確認</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-extrabold text-inkMuted mb-1">備註</label>
+              <input id="edit-note" type="text" value="${tx.note || ''}" class="w-full h-10 px-3 rounded-xl bg-white font-bold text-ink border border-[#DFD3CE]" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 pt-2">
+            <button onclick="undoLastTx('${tx.id}')" class="py-3 rounded-xl bg-dangerBg text-danger font-black text-xs">刪除這筆</button>
+            <button onclick="saveEditedTx('${tx.id}')" class="py-3 rounded-xl bg-rosebrown text-white font-black text-xs">儲存修改</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function saveEditedTx(txId) {
+      const tx = state.transactions.find(t => t.id === txId);
+      if (!tx) return;
+      const newDate = document.getElementById('edit-date').value;
+      const newAmt = Math.round(Number(document.getElementById('edit-amount').value) || 0);
+      const newPayer = document.getElementById('edit-payer').value;
+      const newSubcat = document.getElementById('edit-subcat').value || tx.subcat;
+      const newTag = document.getElementById('edit-tag').value || '日常';
+      const newItem = document.getElementById('edit-item').value;
+      const newStatus = document.getElementById('edit-status').value;
+      const newNote = document.getElementById('edit-note').value;
+
+      if (tx.type === 'expense') {
+        if (tx.status === 'paid' && newStatus === 'paid' && tx.accountId && !tx.accountId.startsWith('cc_')) {
+          applyAccountDelta(tx.accountId, tx.amount - newAmt);
+        } else if (tx.status !== 'paid' && newStatus === 'paid') {
+          const targetAcc = tx.accountId === 'unpaid_payable' ? (newPayer === '先生' ? 'wallet_hus' : 'wallet_me') : tx.accountId;
+          tx.accountId = targetAcc;
+          applyAccountDelta(targetAcc, -newAmt);
+        }
+      }
+
+      tx.date = newDate;
+      tx.month = newDate.slice(0, 7);
+      tx.amount = newAmt;
+      tx.payer = newPayer;
+      tx.subcat = newSubcat;
+      tx.tag = newTag;
+      tx.item = newItem;
+      tx.status = newStatus;
+      tx.note = newNote;
+
+      saveState();
+      closeModal();
+      render();
+    }
+
+    function markFixedPaid(fixedId) {
+      const f = state.fixedBudgetItems.find(x => x.id === fixedId);
+      if (!f) return;
+      f.status = 'paid';
+      state.transactions.push({
+        id: 'fx_' + Date.now(),
+        type: 'fixed_expense',
+        date: TODAY_STR,
+        bankDate: TODAY_STR,
+        month: TODAY_STR.slice(0, 7),
+        amount: f.actual,
+        payer: '共用',
+        accountId: f.account === '彰銀數位' ? 'bank_chb_dig' : 'bank_ts_hus',
+        group: 'fixed',
+        subcat: f.name,
+        tag: '日常',
+        item: f.name + '實繳',
+        status: 'paid',
+        afterLastReconcile: true,
+        note: '從總覽待扣款標記已繳'
+      });
+      const acc = state.accounts.find(a => a.name.includes(f.account));
+      if (acc) acc.balance -= f.actual;
+      saveState();
+      render();
+    }
+
+    function openSettleDebtModal(debtId) {
+      const d = state.debtsAndReceivables.find(x => x.id === debtId);
+      if (!d) return;
+      openModal(`
+        <div class="space-y-3.5">
+          <h3 class="text-lg font-black text-ink">${d.kind === 'receivable' ? '登記收回款項' : '登記還款結案'}</h3>
+          <p class="text-xs text-inkMuted">${d.title}（剩餘 ${fmt(d.remaining)}）</p>
+          <div class="space-y-2.5 text-xs">
+            <div>
+              <label class="block font-extrabold text-inkMuted mb-1">本次${d.kind === 'receivable' ? '收回' : '還款'}金額</label>
+              <input id="debt-settle-amt" type="number" value="${d.remaining}" class="w-full h-11 px-3 rounded-xl bg-white font-black text-base text-ink border border-[#DFD3CE]" />
+            </div>
+            <div>
+              <label class="block font-extrabold text-inkMuted mb-1">${d.kind === 'receivable' ? '退入／收款帳戶' : '扣款帳戶'}</label>
+              <select id="debt-settle-acc" class="w-full h-11 px-3 rounded-xl bg-white font-bold text-ink border border-[#DFD3CE]">
+                ${state.accounts.map(a => `<option value="${a.id}">${a.name}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2 pt-2">
+            <button onclick="closeModal()" class="py-3 rounded-xl bg-warmsoft text-ink font-bold text-xs">取消</button>
+            <button onclick="confirmSettleDebt('${d.id}')" class="py-3 rounded-xl bg-rosebrown text-white font-black text-xs">確認入帳並更新</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function confirmSettleDebt(debtId) {
+      const d = state.debtsAndReceivables.find(x => x.id === debtId);
+      if (!d) return;
+      const amt = Math.round(Number(document.getElementById('debt-settle-amt').value) || 0);
+      const accId = document.getElementById('debt-settle-acc').value;
+      if (amt <= 0) return;
+
+      d.remaining = Math.max(0, d.remaining - amt);
+      if (d.remaining === 0) d.status = 'settled';
+
+      applyAccountDelta(accId, d.kind === 'receivable' ? amt : -amt);
+      state.transactions.push({
+        id: 'ds_' + Date.now(),
+        type: 'transfer',
+        date: TODAY_STR,
+        bankDate: TODAY_STR,
+        month: TODAY_STR.slice(0, 7),
+        amount: amt,
+        payer: '我',
+        fromAccountId: d.kind === 'receivable' ? 'external_refund' : accId,
+        toAccountId: d.kind === 'receivable' ? accId : 'external_refund',
+        group: 'debt',
+        subcat: d.kind === 'receivable' ? '代墊／押金收回' : '償還代墊／借款',
+        tag: '日常',
+        item: d.title,
+        status: 'paid',
+        afterLastReconcile: true,
+        note: '往來帳結案'
+      });
+
+      saveState();
+      closeModal();
+      render();
+    }
+
+    function exportJsonBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `暖家帳本備份_${state.month}_${TODAY_STR}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportCsvFile() {
+      const headers = ['交易日', '帳務日', '歸屬月份', '類型', '分類', '標籤', '項目', '金額', '付款人', '帳戶', '狀態', '備註'];
+      const rows = state.transactions.map(t => [
+        t.date, t.bankDate, t.month, t.type, `"${(t.subcat || '').replace(/"/g, '""')}"`, `"${(t.tag || '日常').replace(/"/g, '""')}"`, `"${(t.item || '').replace(/"/g, '""')}"`,
+        t.amount, t.payer, `"${getAccountName(t.accountId || t.fromAccountId)}"`, t.status, `"${(t.note || '').replace(/"/g, '""')}"`
+      ]);
+      const csv = '\uFEFF' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `暖家帳本流水_${state.month}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    let pendingImportData = null;
+
+    function handleJsonFileSelect(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed.transactions || !Array.isArray(parsed.transactions)) {
+            alert('檔案格式不符，請選擇由本系統匯出的 JSON 備份檔。');
+            return;
+          }
+          pendingImportData = parsed;
+          const existingIds = new Set(state.transactions.map(t => t.id));
+          const existingFingerprints = new Set(state.transactions.map(t => `${t.date}|${t.amount}|${t.payer}|${t.item}`));
+
+          let dupCount = 0;
+          let newCount = 0;
+          parsed.transactions.forEach(t => {
+            const fp = `${t.date}|${t.amount}|${t.payer}|${t.item}`;
+            if (existingIds.has(t.id) || existingFingerprints.has(fp)) dupCount++;
+            else newCount++;
+          });
+
+          openModal(`
+            <div class="space-y-4">
+              <h3 class="text-lg font-black text-ink">匯入預覽與重複辨識</h3>
+              <div class="bg-white rounded-2xl p-3.5 border border-[#E7DDD9] text-xs space-y-1.5">
+                <div>• 檔案內總交易筆數：<strong>${parsed.transactions.length} 筆</strong></div>
+                <div class="text-safe">• 偵測到全新交易：<strong>${newCount} 筆</strong></div>
+                <div class="text-warn">• 偵測到重複交易（同ID或同日期/金額/付款人/項目）：<strong>${dupCount} 筆</strong></div>
+              </div>
+              <div class="grid grid-cols-1 gap-2">
+                <button onclick="applyImportedData('merge')" class="py-3 rounded-xl bg-rosebrown text-white font-black text-xs">僅匯入 ${newCount} 筆新交易（自動跳過重複）</button>
+                <button onclick="applyImportedData('replace')" class="py-3 rounded-xl bg-warmsoft text-ink font-extrabold text-xs border border-[#DFD3CE]">完整覆蓋還原整份備份檔</button>
+                <button onclick="closeModal()" class="py-2 text-xs text-inkMuted font-bold">取消</button>
+              </div>
+            </div>
+          `);
+        } catch (err) {
+          alert('無法解析 JSON 檔案：' + err.message);
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function applyImportedData(mode) {
+      if (!pendingImportData) return;
+      if (mode === 'replace') {
+        state = pendingImportData;
+      } else {
+        const existingIds = new Set(state.transactions.map(t => t.id));
+        const existingFingerprints = new Set(state.transactions.map(t => `${t.date}|${t.amount}|${t.payer}|${t.item}`));
+        pendingImportData.transactions.forEach(t => {
+          const fp = `${t.date}|${t.amount}|${t.payer}|${t.item}`;
+          if (!existingIds.has(t.id) && !existingFingerprints.has(fp)) {
+            state.transactions.push(t);
+          }
+        });
+      }
+      saveState();
+      pendingImportData = null;
+      closeModal();
+      render();
+    }
+
+    function resetToDemoData() {
+      if (!confirm('確定要重置回 2026/12（含 12/12）基準資料嗎？')) return;
+      state = JSON.parse(JSON.stringify(INITIAL_STATE));
+      saveState();
+      moreSubView = 'menu';
+      switchTab('overview');
+    }
+
+    (function boot() {
+      const params = new URLSearchParams(window.location.search);
+      const quickText = params.get('quick');
+      if (quickText) {
+        parseSpokenSentence(quickText);
+        switchTab('entry');
+        if (window.history && window.history.replaceState) {
+          window.history.replaceState({}, document.title, window.location.pathname);
+        }
+      } else {
+        switchTab('overview');
+      }
+    })();
+  </script>
+</body>
+</html>
